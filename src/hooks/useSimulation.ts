@@ -1,71 +1,49 @@
-import { useCallback, useEffect, useReducer } from "react";
-import { useSearchParams } from "react-router-dom";
-import { isPresetId, PRESETS, type AssetId, type PresetId } from "../data/assets.ts";
-import { advanceMonth, buildRecap, initState, setAllocation, type SimState } from "../lib/simulate.ts";
+import { useSyncExternalStore } from "react";
+import type { FundId, PresetId } from "../data/funds.ts";
+import * as sim from "../lib/simulate.ts";
 import { loadSim, saveRecap, saveSim } from "../lib/storage.ts";
 
-type Action =
-  | { type: "advance" }
-  | { type: "setAllocation"; id: AssetId; value: number }
-  | { type: "applyPreset"; preset: PresetId }
-  | { type: "reset"; preset?: PresetId };
+type Listener = () => void;
 
-function reducer(state: SimState, action: Action): SimState {
-  switch (action.type) {
-    case "advance":
-      return advanceMonth(state);
-    case "setAllocation":
-      return { ...state, allocation: setAllocation(state.allocation, action.id, action.value) };
-    case "applyPreset":
-      return { ...state, allocation: { ...PRESETS[action.preset].allocation } };
-    case "reset":
-      return initState(action.preset);
-  }
+let current: sim.SimState | null = null;
+const listeners = new Set<Listener>();
+
+function getState(): sim.SimState {
+  current ??= loadSim(sim.initState());
+  return current;
 }
 
+function update(change: (state: sim.SimState) => sim.SimState) {
+  const before = getState();
+  const next = change(before);
+  if (next === before) return;
+  current = next;
+  saveSim(next);
+  saveRecap(sim.buildRecap(next));
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: Listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const actions = {
+  nextDay: () => update(sim.nextDay),
+  skipToPayday: () => update(sim.skipToPayday),
+  collectPayday: () => update(sim.collectPayday),
+  quickPayday: () => update(sim.quickPayday),
+  setMode: (mode: sim.Mode) => update((state) => sim.setMode(state, mode)),
+  setPaydayAmount: (amount: number) => update((state) => sim.setPaydayAmount(state, amount)),
+  setFundAmount: (id: FundId, amount: number) => update((state) => sim.setAllocation(state, id, amount)),
+  applyPreset: (preset: PresetId) => update((state) => sim.applyPreset(state, preset)),
+  buy: (ticker: string, shares: number) => update((state) => sim.buy(state, ticker, shares)),
+  sell: (ticker: string, shares: number) => update((state) => sim.sell(state, ticker, shares)),
+  reset: (preset?: PresetId) => update((state) => sim.initState(preset, state.paydayAmount, state.mode)),
+};
+
+/** One simulation shared by the Sandbox and the Market, saved on this device. */
 export function useSimulation() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const presetParam = searchParams.get("preset");
-  const requested = isPresetId(presetParam) ? presetParam : null;
-
-  const [state, dispatch] = useReducer(reducer, requested, (preset) => {
-    const saved = loadSim(initState());
-    return preset && saved.month === 0 ? initState(preset) : saved;
-  });
-
-  /** A deep-linked preset on a run already in progress waits for the user to confirm a reset. */
-  const pendingPreset = requested && state.month > 0 ? requested : null;
-
-  const clearPresetParam = useCallback(() => {
-    setSearchParams(
-      (params) => {
-        params.delete("preset");
-        return params;
-      },
-      { replace: true },
-    );
-  }, [setSearchParams]);
-
-  useEffect(() => {
-    if (presetParam !== null && pendingPreset === null) clearPresetParam();
-  }, [presetParam, pendingPreset, clearPresetParam]);
-
-  useEffect(() => {
-    saveSim(state);
-    saveRecap(buildRecap(state));
-  }, [state]);
-
-  return {
-    state,
-    pendingPreset,
-    advance: () => dispatch({ type: "advance" }),
-    changeAllocation: (id: AssetId, value: number) => dispatch({ type: "setAllocation", id, value }),
-    applyPreset: (preset: PresetId) => dispatch({ type: "applyPreset", preset }),
-    reset: (preset?: PresetId) => dispatch({ type: "reset", preset }),
-    acceptPendingPreset: () => {
-      if (pendingPreset) dispatch({ type: "reset", preset: pendingPreset });
-      clearPresetParam();
-    },
-    dismissPendingPreset: clearPresetParam,
-  };
+  const state = useSyncExternalStore(subscribe, getState, getState);
+  return { state, ...actions };
 }

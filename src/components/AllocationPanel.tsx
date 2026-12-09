@@ -1,32 +1,42 @@
-import {
-  ASSET_IDS,
-  ASSETS,
-  DEPOSIT,
-  PRESET_IDS,
-  PRESETS,
-  type Allocation,
-  type AssetId,
-  type PresetId,
-} from "../data/assets.ts";
+import { Wallet } from "lucide-react";
+import { FUND_IDS, FUNDS, PRESET_IDS, PRESETS, type FundId, type PresetId } from "../data/funds.ts";
 import { formatPeso } from "../lib/format.ts";
-import { splitDeposit } from "../lib/simulate.ts";
+import { fundCap, presetForAllocation, sum, type FundAmounts } from "../lib/simulate.ts";
+import PesoInput from "./PesoInput.tsx";
 
 interface Props {
-  allocation: Allocation;
-  activePreset: PresetId | null;
-  onChange: (id: AssetId, value: number) => void;
+  allocation: FundAmounts;
+  paydayAmount: number;
+  onChange: (id: FundId, centavos: number) => void;
   onPreset: (preset: PresetId) => void;
 }
 
-export default function AllocationPanel({ allocation, activePreset, onChange, onPreset }: Props) {
-  const split = splitDeposit(DEPOSIT, allocation);
+function RiskDots({ risk }: { risk: 1 | 2 | 3 }) {
+  return (
+    <span className="text-xs text-ink-muted">
+      Risk{" "}
+      <span aria-hidden="true">
+        {"●".repeat(risk)}
+        {"○".repeat(3 - risk)}
+      </span>
+      <span className="sr-only">{risk} of 3</span>
+    </span>
+  );
+}
+
+export default function AllocationPanel({ allocation, paydayAmount, onChange, onPreset }: Props) {
+  const activePreset = presetForAllocation(allocation, paydayAmount);
+  const unassigned = paydayAmount - sum(allocation);
 
   return (
-    <section aria-labelledby="allocation-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section id="allocation" aria-labelledby="allocation-heading" className="card scroll-mt-24 p-5">
       <h2 id="allocation-heading" className="text-lg font-semibold">
-        Split your {formatPeso(DEPOSIT)} payday
+        Split Each {formatPeso(paydayAmount)} Payday
       </h2>
-      <p className="mt-1 text-sm text-slate-600">Changes apply to your next paydays. Past deposits stay where they are.</p>
+      <p className="mt-1 text-sm text-ink-muted">
+        Each fund moves on its own and can never take more than what is left of your payday. Changes apply to your
+        next paydays.
+      </p>
 
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Presets">
         {PRESET_IDS.map((preset) => (
@@ -37,8 +47,8 @@ export default function AllocationPanel({ allocation, activePreset, onChange, on
             aria-pressed={activePreset === preset}
             className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
               activePreset === preset
-                ? "border-brand-700 bg-brand-700 text-white"
-                : "border-slate-300 text-slate-700 hover:border-brand-400 hover:text-brand-700"
+                ? "border-primary bg-primary text-on-primary"
+                : "border-line text-ink-muted hover:border-brand-500 hover:text-ink"
             }`}
           >
             {PRESETS[preset].label}
@@ -47,44 +57,58 @@ export default function AllocationPanel({ allocation, activePreset, onChange, on
       </div>
 
       <ul className="mt-5 space-y-5">
-        {ASSET_IDS.map((id) => {
-          const asset = ASSETS[id];
-          const inputId = `alloc-${id}`;
+        {FUND_IDS.map((id) => {
+          const fund = FUNDS[id];
+          const cap = fundCap(allocation, id, paydayAmount);
+          const sliderId = `alloc-${id}`;
+          const pct = paydayAmount === 0 ? 0 : (allocation[id] / paydayAmount) * 100;
           return (
             <li key={id}>
-              <div className="flex items-baseline justify-between gap-3">
-                <label htmlFor={inputId} className="flex items-center gap-2 font-medium">
-                  <span className="size-3 rounded-full" style={{ backgroundColor: asset.color }} aria-hidden="true" />
-                  {asset.name}
-                  <span className="text-xs font-normal text-slate-500">{asset.analogy}</span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label htmlFor={sliderId} className="flex flex-wrap items-center gap-x-2 font-medium">
+                  <span className="size-3 rounded-full" style={{ backgroundColor: `var(--chart-${id})` }} aria-hidden="true" />
+                  {fund.name}
+                  <span className="text-xs font-normal text-ink-muted">{fund.analogy}</span>
                 </label>
-                <span className="text-sm tabular-nums text-slate-700">
-                  {allocation[id]}% · {formatPeso(split[id])}
-                </span>
+                <PesoInput
+                  id={`${sliderId}-amount`}
+                  label={`${fund.name} Amount`}
+                  value={allocation[id]}
+                  onCommit={(centavos) => onChange(id, centavos)}
+                  className="w-36"
+                />
               </div>
               <input
-                id={inputId}
+                id={sliderId}
                 type="range"
                 min={0}
-                max={100}
-                step={1}
+                max={paydayAmount}
+                step={100}
                 value={allocation[id]}
+                aria-valuetext={`${formatPeso(allocation[id])}, ${pct.toFixed(0)}% of payday`}
                 onChange={(event) => onChange(id, Number(event.target.value))}
                 className="mt-2 w-full accent-brand-600"
               />
-              <p className="mt-1 text-xs text-slate-500">
-                Illustrative: about {(asset.annualReturn * 100).toFixed(0)}% a year, typical monthly swing ±
-                {(asset.monthlyVolatility * 100).toFixed(1)}%. Risk{" "}
-                <span aria-hidden="true">
-                  {"●".repeat(asset.risk)}
-                  {"○".repeat(3 - asset.risk)}
+              <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-ink-muted">
+                <span>
+                  {pct.toFixed(1)}% of payday. Room left: {formatPeso(cap - allocation[id])}.
                 </span>
-                <span className="sr-only">{asset.risk} of 3</span>
-              </p>
+                <RiskDots risk={fund.risk} />
+              </div>
             </li>
           );
         })}
       </ul>
+
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+        <span className="flex items-center gap-2 font-medium">
+          <Wallet className="size-4 text-brand-ink" aria-hidden="true" />
+          Unassigned
+        </span>
+        <span className="tabular-nums" aria-live="polite">
+          {formatPeso(unassigned)} goes to Cash
+        </span>
+      </div>
     </section>
   );
 }

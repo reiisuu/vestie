@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter Variable", sans-serif;
 
@@ -22,4 +24,166 @@
   --color-accent-500: #f59e0b;
   --color-accent-600: #d97706;
   --color-accent-700: #b45309;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f5f8f6;
+  --surface: #ffffff;
+  --surface-2: #eef3f0;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --line: #dde5e1;
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --on-primary: #ecfdf5;
+  --brand-ink: #047857;
+  --brand-soft: #e3f7ee;
+  --accent-ink: #92400e;
+  --accent-soft: #fdf3d8;
+  --positive: #047857;
+  --negative: #be123c;
+  --glow-1: rgb(16 185 129 / 0.22);
+  --glow-2: rgb(245 158 11 / 0.16);
+
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-deposited: #64748b;
+  --chart-total: #047857;
+  --chart-cash: #7c3aed;
+  --chart-stocks: #db2777;
+  --chart-safe-saver: #059669;
+  --chart-dividend-builder: #d97706;
+  --chart-growth-index: #0284c7;
+  --chart-betting: #e11d48;
+  --chart-investing: #059669;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #060d0a;
+  --surface: #0c1612;
+  --surface-2: #132019;
+  --ink: #e7f1ec;
+  --ink-muted: #9db1a8;
+  --line: #1f3229;
+  --primary: #34d399;
+  --primary-hover: #6ee7b7;
+  --on-primary: #022c22;
+  --brand-ink: #6ee7b7;
+  --brand-soft: rgb(16 185 129 / 0.12);
+  --accent-ink: #fcd34d;
+  --accent-soft: rgb(245 158 11 / 0.12);
+  --positive: #34d399;
+  --negative: #fb7185;
+  --glow-1: rgb(16 185 129 / 0.28);
+  --glow-2: rgb(245 158 11 / 0.14);
+
+  --chart-grid: #1f3229;
+  --chart-axis: #9db1a8;
+  --chart-deposited: #94a3b8;
+  --chart-total: #34d399;
+  --chart-cash: #a78bfa;
+  --chart-stocks: #f472b6;
+  --chart-safe-saver: #34d399;
+  --chart-dividend-builder: #fbbf24;
+  --chart-growth-index: #38bdf8;
+  --chart-betting: #fb7185;
+  --chart-investing: #34d399;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-line bg-surface/85 shadow-sm backdrop-blur-xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 font-semibold text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink;
+  }
+
+  .label-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-semibold tracking-wide text-brand-ink backdrop-blur;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink tabular-nums placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold text-brand-ink;
+  }
+
+  .glow {
+    @apply pointer-events-none absolute rounded-full blur-3xl;
+    background: radial-gradient(circle, var(--glow-1), transparent 70%);
+  }
+
+  .glow-accent {
+    @apply pointer-events-none absolute rounded-full blur-3xl;
+    background: radial-gradient(circle, var(--glow-2), transparent 70%);
+  }
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  animation: ticker 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

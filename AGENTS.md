@@ -39,3 +39,10 @@ estack has no Azure Static Web Apps platform file yet.
 - `npm run typecheck`
 - `npm test`
 - `npm run build`
+
+## Reporting
+
+End every change with one section per estack stage, in this order:
+Restate, Start, Build, Prove, Ship, Deploy. Under each, list what was
+done in that stage. If a stage did not happen, write "Skipped" and the
+reason (for example, "Not shipping yet"). Never drop a stage.

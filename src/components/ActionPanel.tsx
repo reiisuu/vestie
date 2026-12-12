@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { CircleHelp, HandCoins, Zap } from "lucide-react";
+import { ArrowLeftRight, CircleHelp, HandCoins, Zap } from "lucide-react";
 import { formatRate, SAVINGS_SOURCES, SAVINGS_TIER_IDS, SAVINGS_TIERS, type SavingsTier } from "../data/savings.ts";
 import { formatLongDate, formatShortDate, isPayday } from "../lib/calendar.ts";
 import { formatPeso, parsePesoInput } from "../lib/format.ts";
 import {
   canAdvance,
   canCollectPayday,
+  canTransfer,
   currentDate,
   nextPaydayDate,
   transferError,
@@ -14,6 +15,7 @@ import {
   type SimState,
   type Wallet,
 } from "../lib/simulate.ts";
+import { WALLET_FROM_KIND, WALLET_META, walletLabel } from "../lib/wallets.ts";
 
 interface Props {
   state: SimState;
@@ -27,15 +29,24 @@ interface Props {
   onTier: (tier: SavingsTier) => void;
 }
 
-const ROUTES: readonly { from: Wallet; to: Wallet; label: string }[] = [
-  { from: "bank", to: "savings", label: "Bank → Savings" },
-  { from: "bank", to: "investing", label: "Bank → Brokerage" },
-  { from: "savings", to: "bank", label: "Savings → Bank" },
-  { from: "investing", to: "bank", label: "Brokerage → Bank" },
+const ROUTES: readonly { from: Wallet; to: Wallet }[] = [
+  { from: "bank", to: "savings" },
+  { from: "bank", to: "investing" },
+  { from: "savings", to: "bank" },
+  { from: "investing", to: "bank" },
 ];
 
-const QUICK_PCTS = [25, 50, 100] as const;
+const QUICK_PCTS = [
+  { pct: 25, label: "25%" },
+  { pct: 50, label: "50%" },
+  { pct: 100, label: "Max" },
+] as const;
 const PAYDAY_PRESETS = [50_000, 100_000, 250_000, 500_000] as const;
+
+function Dot({ wallet }: { wallet: Wallet }) {
+  const tone = WALLET_FROM_KIND[wallet];
+  return <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: WALLET_META[tone].accent }} aria-hidden="true" />;
+}
 
 export default function ActionPanel({
   state,
@@ -48,7 +59,8 @@ export default function ActionPanel({
   onTransfer,
   onTier,
 }: Props) {
-  const [route, setRoute] = useState<(typeof ROUTES)[number]>(ROUTES[0]!);
+  const [from, setFrom] = useState<Wallet>("bank");
+  const [to, setTo] = useState<Wallet>("savings");
   const [text, setText] = useState("");
   const [message, setMessage] = useState("");
 
@@ -56,28 +68,54 @@ export default function ActionPanel({
   const collectable = canCollectPayday(state);
   const advanceable = canAdvance(state);
   const nextPayday = nextPaydayDate(state);
-  const available = walletBalance(state, route.from);
+  const available = walletBalance(state, from);
   const amount = parsePesoInput(text);
-  const error = text.trim() === "" ? null : amount === null ? "Enter a peso amount." : transferError(state, route.from, route.to, amount);
+  const routeOk = canTransfer(from, to);
+  const error =
+    text.trim() === ""
+      ? null
+      : !routeOk
+        ? "Move money through your bank account."
+        : amount === null
+          ? "Enter a peso amount."
+          : transferError(state, from, to, amount);
+
+  function selectRoute(nextFrom: Wallet, nextTo: Wallet) {
+    setFrom(nextFrom);
+    setTo(nextTo);
+    setMessage("");
+  }
+
+  function swap() {
+    if (!canTransfer(to, from)) return;
+    setFrom(to);
+    setTo(from);
+    setMessage("");
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (amount === null || error !== null) return;
-    onTransfer(route.from, route.to, amount);
-    setMessage(`Moved ${formatPeso(amount)}.`);
+    onTransfer(from, to, amount);
+    setMessage(`Transferred ${formatPeso(amount)} to ${walletLabel(to)}.`);
     setText("");
   }
 
   function quick(pct: number) {
     const cents = Math.floor((available * pct) / 100);
-    if (cents < 1) {
-      setMessage("Nothing to move.");
+    if (cents < 1 || !routeOk) {
+      setMessage(routeOk ? "Nothing to move." : "Pick a valid From → To route.");
       return;
     }
-    onTransfer(route.from, route.to, cents);
-    setMessage(`Moved ${formatPeso(cents)} (${pct}%).`);
+    onTransfer(from, to, cents);
+    setMessage(`Transferred ${formatPeso(cents)} to ${walletLabel(to)}.`);
     setText("");
   }
+
+  const actionLabel =
+    amount !== null && amount > 0 && routeOk
+      ? `Transfer ${formatPeso(amount)} to ${WALLET_META[WALLET_FROM_KIND[to]].short}`
+      : "Transfer";
 
   return (
     <section id="payday-actions" aria-labelledby="actions-heading" className="card space-y-5 p-5">
@@ -151,17 +189,15 @@ export default function ActionPanel({
 
       <div className="border-t border-line pt-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Transfers</h3>
-          <div className="relative group">
-            <button
-              type="button"
-              className="inline-flex size-7 items-center justify-center rounded-full border border-line text-ink-muted hover:text-ink"
-              aria-label="Savings rate notes"
-              title={`Interest after 20% final tax. Sources: ${SAVINGS_SOURCES.rates.label}; ${SAVINGS_SOURCES.tax.label}`}
-            >
-              <CircleHelp className="size-4" aria-hidden="true" />
-            </button>
-          </div>
+          <h3 className="text-sm font-semibold">Transfer Money</h3>
+          <button
+            type="button"
+            className="inline-flex size-7 items-center justify-center rounded-full border border-line text-ink-muted hover:text-ink"
+            aria-label="Savings rate notes"
+            title={`Interest after 20% final tax. Sources: ${SAVINGS_SOURCES.rates.label}; ${SAVINGS_SOURCES.tax.label}`}
+          >
+            <CircleHelp className="size-4" aria-hidden="true" />
+          </button>
         </div>
 
         <div role="radiogroup" aria-label="Savings Tier" className="mt-2 grid grid-cols-2 gap-2">
@@ -187,65 +223,105 @@ export default function ActionPanel({
         </div>
 
         <form onSubmit={submit} className="mt-3 space-y-3">
-          <div role="radiogroup" aria-label="Transfer Route" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2 p-1">
-            {ROUTES.map((item) => (
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+            <div
+              className="rounded-xl border border-line bg-surface-2 p-3"
+              style={{ boxShadow: `inset 3px 0 0 ${WALLET_META[WALLET_FROM_KIND[from]].accent}` }}
+            >
+              <p className="text-xs font-semibold text-ink-muted">From</p>
+              <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: WALLET_META[WALLET_FROM_KIND[from]].ink }}>
+                <Dot wallet={from} />
+                {walletLabel(from)}
+              </p>
+              <p className="mt-0.5 text-xs tabular-nums text-ink-muted">{formatPeso(walletBalance(state, from))}</p>
+            </div>
+            <button
+              type="button"
+              onClick={swap}
+              disabled={!canTransfer(to, from)}
+              className="btn-secondary mx-auto size-10 shrink-0 rounded-full p-0"
+              aria-label="Swap from and to"
+              title="Swap"
+            >
+              <ArrowLeftRight className="size-4" aria-hidden="true" />
+            </button>
+            <div
+              className="rounded-xl border border-line bg-surface-2 p-3"
+              style={{ boxShadow: `inset 3px 0 0 ${WALLET_META[WALLET_FROM_KIND[to]].accent}` }}
+            >
+              <p className="text-xs font-semibold text-ink-muted">To</p>
+              <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: WALLET_META[WALLET_FROM_KIND[to]].ink }}>
+                <Dot wallet={to} />
+                {walletLabel(to)}
+              </p>
+              <p className="mt-0.5 text-xs tabular-nums text-ink-muted">{formatPeso(walletBalance(state, to))}</p>
+            </div>
+          </div>
+
+          <div role="radiogroup" aria-label="Transfer Route" className="grid gap-1.5">
+            {ROUTES.map((item) => {
+              const active = from === item.from && to === item.to;
+              return (
+                <button
+                  key={`${item.from}-${item.to}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => selectRoute(item.from, item.to)}
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold ${
+                    active ? "border-primary bg-surface shadow-sm" : "border-line text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  <Dot wallet={item.from} />
+                  <span style={{ color: active ? WALLET_META[WALLET_FROM_KIND[item.from]].ink : undefined }}>
+                    {WALLET_META[WALLET_FROM_KIND[item.from]].short}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                  <Dot wallet={item.to} />
+                  <span style={{ color: active ? WALLET_META[WALLET_FROM_KIND[item.to]].ink : undefined }}>
+                    {WALLET_META[WALLET_FROM_KIND[item.to]].short}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick Amounts">
+            {QUICK_PCTS.map((item) => (
               <button
-                key={`${item.from}-${item.to}`}
+                key={item.pct}
                 type="button"
-                role="radio"
-                aria-checked={route.from === item.from && route.to === item.to}
-                onClick={() => {
-                  setRoute(item);
-                  setMessage("");
-                }}
-                className={`rounded-lg px-2 py-2 text-xs font-semibold ${
-                  route.from === item.from && route.to === item.to ? "bg-surface text-brand-ink shadow-sm" : "text-ink-muted hover:text-ink"
-                }`}
+                onClick={() => quick(item.pct)}
+                disabled={available < 1 || !routeOk}
+                className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold tabular-nums text-ink-muted hover:border-brand-500 hover:text-ink disabled:opacity-50"
               >
                 {item.label}
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick Amounts">
-            {QUICK_PCTS.map((pct) => (
-              <button
-                key={pct}
-                type="button"
-                onClick={() => quick(pct)}
-                disabled={available < 1}
-                className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold tabular-nums text-ink-muted hover:border-brand-500 hover:text-ink disabled:opacity-50"
-              >
-                {pct}%
-              </button>
-            ))}
-            <span className="self-center text-xs tabular-nums text-ink-muted">Avail. {formatPeso(available)}</span>
+          <div className="relative">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-muted">
+              ₱
+            </span>
+            <input
+              id="transfer-amount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.00"
+              aria-label="Transfer amount"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                setMessage("");
+              }}
+              className="field pl-7 text-right"
+            />
           </div>
-
-          <div className="flex gap-2">
-            <div className="relative min-w-0 flex-1">
-              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-muted">
-                ₱
-              </span>
-              <input
-                id="transfer-amount"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="0.00"
-                aria-label="Transfer amount"
-                value={text}
-                onChange={(event) => {
-                  setText(event.target.value);
-                  setMessage("");
-                }}
-                className="field pl-7 text-right"
-              />
-            </div>
-            <button type="submit" disabled={amount === null || error !== null} className="btn-primary shrink-0 px-4 py-2 text-sm">
-              Move
-            </button>
-          </div>
+          <button type="submit" disabled={amount === null || error !== null} className="btn-primary w-full py-2.5 text-sm">
+            {actionLabel}
+          </button>
           <p role="status" className="min-h-5 text-xs text-ink-muted">
             {error ?? (message || "\u00a0")}
           </p>

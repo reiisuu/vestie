@@ -18,10 +18,15 @@ export default function Holdings({ state }: { state: SimState }) {
   const rows = holdings(state);
 
   return (
-    <section aria-labelledby="holdings-heading" className="card p-5">
+    <section
+      aria-labelledby="holdings-heading"
+      className="card p-5"
+      style={{ boxShadow: "inset 3px 0 0 var(--wallet-invested)" }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="holdings-heading" className="flex items-center gap-2 text-lg font-semibold">
-          <Briefcase className="size-5 text-brand-ink" aria-hidden="true" />
+        <h2 id="holdings-heading" className="flex items-center gap-2 text-lg font-semibold" style={{ color: "var(--wallet-invested-ink)" }}>
+          <span className="size-2.5 rounded-full bg-[var(--wallet-invested)]" aria-hidden="true" />
+          <Briefcase className="size-5" aria-hidden="true" />
           Portfolio
         </h2>
         {rows.length > 0 && (

@@ -78,114 +78,113 @@ export default function Simulate() {
   }
 
   return (
-    <div className={PAGE}>
-      <div className="glow -left-40 -top-20 size-96" aria-hidden="true" />
-      <header className="relative flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Sandbox</h1>
-          <div role="tablist" aria-label="Sandbox Views" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
-            {(
-              [
-                { id: "sandbox" as const, label: "Live" },
-                { id: "projections" as const, label: "Projections" },
-              ] as const
-            ).map((item) => (
+    <>
+      {tab === "sandbox" && <NewsStrip day={state.day} limit={8} />}
+
+      <div className={PAGE}>
+        <div className="glow -left-40 -top-20 size-96" aria-hidden="true" />
+        <header className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Sandbox</h1>
+            <div role="tablist" aria-label="Sandbox Views" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
+              {(
+                [
+                  { id: "sandbox" as const, label: "Live" },
+                  { id: "projections" as const, label: "Projections" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={tab === item.id}
+                  aria-controls={`panel-${item.id}`}
+                  onClick={() => selectTab(item.id)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+                    tab === item.id ? "bg-surface text-brand-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="button" onClick={handleReset} className="btn-secondary py-2 text-sm">
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Reset
+          </button>
+        </header>
+
+        {pendingPreset && tab === "sandbox" && (
+          <div
+            role="alert"
+            className="relative mt-4 flex flex-col gap-3 rounded-2xl border border-accent-500 bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm">
+              Start a new run with <strong>{PRESETS[pendingPreset].label}</strong>?
+            </p>
+            <div className="flex gap-2">
               <button
-                key={item.id}
                 type="button"
-                role="tab"
-                id={`tab-${item.id}`}
-                aria-selected={tab === item.id}
-                aria-controls={`panel-${item.id}`}
-                onClick={() => selectTab(item.id)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
-                  tab === item.id ? "bg-surface text-brand-ink shadow-sm" : "text-ink-muted hover:text-ink"
-                }`}
+                onClick={() => {
+                  sim.reset(pendingPreset);
+                  clearPreset();
+                }}
+                className="btn-primary py-1.5 text-sm"
               >
-                {item.label}
+                Start New
               </button>
-            ))}
-          </div>
-        </div>
-        <button type="button" onClick={handleReset} className="btn-secondary py-2 text-sm">
-          <RotateCcw className="size-4" aria-hidden="true" />
-          Reset
-        </button>
-      </header>
-
-      {pendingPreset && tab === "sandbox" && (
-        <div
-          role="alert"
-          className="relative mt-4 flex flex-col gap-3 rounded-2xl border border-accent-500 bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <p className="text-sm">
-            Start a new run with <strong>{PRESETS[pendingPreset].label}</strong>?
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                sim.reset(pendingPreset);
-                clearPreset();
-              }}
-              className="btn-primary py-1.5 text-sm"
-            >
-              Start New
-            </button>
-            <button type="button" onClick={clearPreset} className="btn-secondary py-1.5 text-sm">
-              Keep Run
-            </button>
-          </div>
-        </div>
-      )}
-
-      {tab === "sandbox" ? (
-        <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox" className="relative mt-5 space-y-5">
-          <SummaryCards state={state} onPayday={triggerPayday} />
-
-          <section aria-label="Sandbox Workspace" className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            <div className="min-w-0 space-y-5 lg:col-span-7">
-              <Holdings state={state} />
-              <PortfolioChart state={state} />
+              <button type="button" onClick={clearPreset} className="btn-secondary py-1.5 text-sm">
+                Keep Run
+              </button>
             </div>
-            <div className="space-y-5 lg:col-span-5">
-              <ActionPanel
-                state={state}
-                onNextDay={sim.nextDay}
-                onSkip={sim.skipToPayday}
-                onCollect={sim.collectPayday}
-                onQuick={sim.quickPayday}
-                onMode={sim.setMode}
-                onPayday={sim.setPaydayAmount}
-                onTransfer={sim.transfer}
-                onTier={sim.setSavingsTier}
-              />
+          </div>
+        )}
+
+        {tab === "sandbox" ? (
+          <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox" className="relative mt-5 space-y-5">
+            <SummaryCards state={state} onPayday={triggerPayday} />
+
+            <section aria-label="Sandbox Workspace" className="grid gap-5 lg:grid-cols-12 lg:items-start">
+              <div className="min-w-0 space-y-5 lg:col-span-7">
+                <Holdings state={state} />
+                <PortfolioChart state={state} />
+              </div>
+              <div className="space-y-5 lg:col-span-5">
+                <ActionPanel
+                  state={state}
+                  onNextDay={sim.nextDay}
+                  onSkip={sim.skipToPayday}
+                  onCollect={sim.collectPayday}
+                  onQuick={sim.quickPayday}
+                  onMode={sim.setMode}
+                  onPayday={sim.setPaydayAmount}
+                  onTransfer={sim.transfer}
+                  onTier={sim.setSavingsTier}
+                />
+                <AllocationPanel
+                  allocation={state.allocation}
+                  budget={state.investingCash}
+                  enabled={state.autoInvest}
+                  onChange={sim.setFundAmount}
+                  onPreset={sim.applyPreset}
+                  onAutoInvest={sim.setAutoInvest}
+                />
+                <RecapCard recap={buildRecap(state)} />
+              </div>
+            </section>
+
+            <div className="col-span-full">
               <ActivityLog state={state} />
-              <NewsStrip day={state.day} limit={3} />
             </div>
-          </section>
-
-          <section aria-label="Auto-Invest and Recap" className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-7">
-              <AllocationPanel
-                allocation={state.allocation}
-                budget={state.investingCash}
-                enabled={state.autoInvest}
-                onChange={sim.setFundAmount}
-                onPreset={sim.applyPreset}
-                onAutoInvest={sim.setAutoInvest}
-              />
-            </div>
-            <div className="lg:col-span-5">
-              <RecapCard recap={buildRecap(state)} />
-            </div>
-          </section>
-        </div>
-      ) : (
-        <div id="panel-projections" role="tabpanel" aria-labelledby="tab-projections" className="relative mt-5">
-          <ProjectionsPanel />
-        </div>
-      )}
-    </div>
+          </div>
+        ) : (
+          <div id="panel-projections" role="tabpanel" aria-labelledby="tab-projections" className="relative mt-5">
+            <ProjectionsPanel />
+          </div>
+        )}
+      </div>
+    </>
   );
 }

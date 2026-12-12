@@ -1,58 +1,94 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownUp, BadgePercent, HandCoins, History, ShoppingCart, TrendingDown, type LucideIcon } from "lucide-react";
+import { History } from "lucide-react";
 import { FUNDS } from "../data/funds.ts";
 import { dateForDay, formatShortDate } from "../lib/calendar.ts";
 import { formatCount, formatPeso } from "../lib/format.ts";
 import { instrumentPath } from "../lib/instruments.ts";
 import type { LedgerEntry, SimState, Wallet } from "../lib/simulate.ts";
+import { WALLET_FROM_KIND, WALLET_META } from "../lib/wallets.ts";
 
-const LIMIT = 5;
+const LIMIT = 12;
 
-const WALLET_LABEL: Record<Wallet, string> = {
+const WALLET_SHORT: Record<Wallet, string> = {
   bank: "Bank",
-  savings: "Savings",
+  savings: "HYSA",
   investing: "Brokerage",
 };
 
-function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amount: string; tone: string } {
+function badge(kind: string, tone?: keyof typeof WALLET_META) {
+  const colors = tone ? WALLET_META[tone] : null;
+  return (
+    <span
+      className="inline-flex rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-muted"
+      style={colors ? { backgroundColor: colors.soft, color: colors.ink } : undefined}
+    >
+      {kind}
+    </span>
+  );
+}
+
+function describe(entry: LedgerEntry): {
+  type: ReactNode;
+  text: ReactNode;
+  amount: string;
+  amountColor?: string;
+} {
   switch (entry.kind) {
     case "payday":
-      return { icon: HandCoins, text: "Payday → Bank", amount: `+${formatPeso(entry.amount)}`, tone: "text-positive" };
+      return {
+        type: badge("Payday", "bank"),
+        text: "Deposited to Bank Account",
+        amount: `+${formatPeso(entry.amount)}`,
+        amountColor: WALLET_META.bank.ink,
+      };
     case "interest":
-      return { icon: BadgePercent, text: "Interest (after tax)", amount: `+${formatPeso(entry.amount)}`, tone: "text-positive" };
+      return {
+        type: badge("Interest", "savings"),
+        text: "HYSA interest after tax",
+        amount: `+${formatPeso(entry.amount)}`,
+        amountColor: WALLET_META.savings.ink,
+      };
     case "transfer":
       return {
-        icon: ArrowDownUp,
-        text: `${WALLET_LABEL[entry.from]} → ${WALLET_LABEL[entry.to]}`,
+        type: badge("Transfer", WALLET_FROM_KIND[entry.to]),
+        text: (
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span className="size-2 rounded-full" style={{ backgroundColor: WALLET_META[WALLET_FROM_KIND[entry.from]].accent }} aria-hidden="true" />
+            {WALLET_SHORT[entry.from]}
+            <span aria-hidden="true">→</span>
+            <span className="size-2 rounded-full" style={{ backgroundColor: WALLET_META[WALLET_FROM_KIND[entry.to]].accent }} aria-hidden="true" />
+            {WALLET_SHORT[entry.to]}
+          </span>
+        ),
         amount: formatPeso(entry.amount),
-        tone: "",
+        amountColor: WALLET_META[WALLET_FROM_KIND[entry.to]].ink,
       };
     case "fund":
       return {
-        icon: ShoppingCart,
+        type: badge("Buy", "invested"),
         text: (
           <>
             Bought <Link to={instrumentPath(entry.id)} className="font-medium hover:text-brand-ink">{FUNDS[entry.id].name}</Link>
           </>
         ),
         amount: `−${formatPeso(entry.amount)}`,
-        tone: "",
+        amountColor: WALLET_META.invested.ink,
       };
     case "fund-sell":
       return {
-        icon: TrendingDown,
+        type: badge("Sell", "brokerage"),
         text: (
           <>
             Sold <Link to={instrumentPath(entry.id)} className="font-medium hover:text-brand-ink">{FUNDS[entry.id].name}</Link>
           </>
         ),
         amount: `+${formatPeso(entry.amount)}`,
-        tone: "",
+        amountColor: WALLET_META.brokerage.ink,
       };
     default:
       return {
-        icon: entry.kind === "buy" ? ShoppingCart : TrendingDown,
+        type: badge(entry.kind === "buy" ? "Buy" : "Sell", entry.kind === "buy" ? "invested" : "brokerage"),
         text: (
           <>
             {entry.kind === "buy" ? "Bought" : "Sold"} {formatCount(entry.shares)}{" "}
@@ -62,7 +98,7 @@ function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amou
           </>
         ),
         amount: `${entry.kind === "buy" ? "−" : "+"}${formatPeso(entry.shares * entry.price)}`,
-        tone: "",
+        amountColor: entry.kind === "buy" ? WALLET_META.invested.ink : WALLET_META.brokerage.ink,
       };
   }
 }
@@ -79,21 +115,33 @@ export default function ActivityLog({ state }: { state: SimState }) {
       {recent.length === 0 ? (
         <p className="mt-3 text-sm text-ink-muted">No activity yet.</p>
       ) : (
-        <ol className="mt-2 divide-y divide-line text-sm">
-          {recent.map((entry, index) => {
-            const { icon: Icon, text, amount, tone } = describe(entry);
-            return (
-              <li key={`${entry.day}-${state.ledger.length - index}`} className="flex items-center gap-3 py-2.5">
-                <Icon className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{text}</span>
-                  <span className="block text-xs text-ink-muted">{formatShortDate(dateForDay(entry.day, state.startDate))}</span>
-                </span>
-                <span className={`shrink-0 font-semibold tabular-nums ${tone}`}>{amount}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-left text-sm">
+            <thead className="text-xs text-ink-muted">
+              <tr>
+                <th scope="col" className="py-2.5 font-medium">Day</th>
+                <th scope="col" className="py-2.5 font-medium">Type</th>
+                <th scope="col" className="py-2.5 font-medium">Description</th>
+                <th scope="col" className="py-2.5 text-right font-medium">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {recent.map((entry, index) => {
+                const row = describe(entry);
+                return (
+                  <tr key={`${entry.day}-${state.ledger.length - index}`}>
+                    <td className="py-3 tabular-nums text-ink-muted">{formatShortDate(dateForDay(entry.day, state.startDate))}</td>
+                    <td className="py-3">{row.type}</td>
+                    <td className="py-3">{row.text}</td>
+                    <td className="py-3 text-right font-semibold tabular-nums" style={{ color: row.amountColor }}>
+                      {row.amount}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

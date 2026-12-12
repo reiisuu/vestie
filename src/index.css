@@ -67,17 +67,31 @@
   --chart-grid: #e2e8f0;
   --chart-axis: #475569;
   --chart-deposited: #64748b;
-  --chart-total: #047857;
-  --chart-cash: #7c3aed;
-  --chart-bank: #475569;
-  --chart-savings: #0e7490;
-  --chart-invested: #c2410c;
+  --chart-total: #059669;
+  --chart-cash: #0284c7;
+  --chart-bank: #7c3aed;
+  --chart-savings: #d97706;
+  --chart-invested: #10b981;
   --chart-stocks: #db2777;
   --chart-safe-saver: #059669;
   --chart-dividend-builder: #d97706;
   --chart-growth-index: #0284c7;
   --chart-betting: #e11d48;
   --chart-investing: #059669;
+
+  /* Wallet identities: accent for bars/dots; ink for readable labels (>=4.5:1 on canvas). */
+  --wallet-invested: #10b981;
+  --wallet-invested-ink: #047857;
+  --wallet-invested-soft: rgb(16 185 129 / 0.12);
+  --wallet-brokerage: #38bdf8;
+  --wallet-brokerage-ink: #0369a1;
+  --wallet-brokerage-soft: rgb(56 189 248 / 0.14);
+  --wallet-savings: #f59e0b;
+  --wallet-savings-ink: #b45309;
+  --wallet-savings-soft: rgb(245 158 11 / 0.14);
+  --wallet-bank: #a78bfa;
+  --wallet-bank-ink: #6d28d9;
+  --wallet-bank-soft: rgb(167 139 250 / 0.14);
 }
 
 .dark {
@@ -104,16 +118,29 @@
   --chart-axis: #c5d4cc;
   --chart-deposited: #94a3b8;
   --chart-total: #34d399;
-  --chart-cash: #a78bfa;
-  --chart-bank: #94a3b8;
-  --chart-savings: #22d3ee;
-  --chart-invested: #fb923c;
+  --chart-cash: #38bdf8;
+  --chart-bank: #a78bfa;
+  --chart-savings: #fbbf24;
+  --chart-invested: #34d399;
   --chart-stocks: #f472b6;
   --chart-safe-saver: #34d399;
   --chart-dividend-builder: #fbbf24;
   --chart-growth-index: #38bdf8;
   --chart-betting: #fb7185;
   --chart-investing: #34d399;
+
+  --wallet-invested: #10b981;
+  --wallet-invested-ink: #6ee7b7;
+  --wallet-invested-soft: rgb(16 185 129 / 0.16);
+  --wallet-brokerage: #38bdf8;
+  --wallet-brokerage-ink: #7dd3fc;
+  --wallet-brokerage-soft: rgb(56 189 248 / 0.16);
+  --wallet-savings: #f59e0b;
+  --wallet-savings-ink: #fbbf24;
+  --wallet-savings-soft: rgb(245 158 11 / 0.16);
+  --wallet-bank: #a78bfa;
+  --wallet-bank-ink: #c4b5fd;
+  --wallet-bank-soft: rgb(167 139 250 / 0.16);
 }
 
 @layer base {
@@ -177,12 +204,22 @@
 }
 
 .animate-ticker {
-  animation: ticker 40s linear infinite;
+  animation: ticker 45s linear infinite;
+}
+
+.ticker-track:hover .animate-ticker,
+.ticker-track:focus-within .animate-ticker {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-ticker {
+    animation: none !important;
+    transform: none !important;
   }
 
   *,

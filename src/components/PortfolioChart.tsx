@@ -9,16 +9,16 @@ import RangeTabs, { type Range } from "./RangeTabs.tsx";
 type SeriesKey = Exclude<keyof ValuePoint, "day">;
 
 const SUMMARY_LINES: readonly { key: SeriesKey; label: string }[] = [
-  { key: "bank", label: "Bank" },
-  { key: "savings", label: "Savings" },
-  { key: "investingCash", label: "Buying Power" },
+  { key: "bank", label: "Bank Account" },
+  { key: "savings", label: "HYSA Savings" },
+  { key: "investingCash", label: "Brokerage Cash" },
   { key: "invested", label: "Invested" },
 ];
 
 const SERIES: readonly { key: SeriesKey; label: string }[] = [
-  { key: "bank", label: "Bank" },
-  { key: "savings", label: "Savings" },
-  { key: "investingCash", label: "Buying Power" },
+  { key: "bank", label: "Bank Account" },
+  { key: "savings", label: "HYSA Savings" },
+  { key: "investingCash", label: "Brokerage Cash" },
   { key: "safe-saver", label: "Safe Saver" },
   { key: "dividend-builder", label: "Dividend Builder" },
   { key: "growth-index", label: "Growth Index" },
@@ -28,10 +28,10 @@ const SERIES: readonly { key: SeriesKey; label: string }[] = [
 
 const LABELS: Record<SeriesKey, string> = {
   total: "Net Worth",
-  bank: "Bank",
-  savings: "Savings",
-  investingCash: "Buying Power",
-  invested: "Invested",
+  bank: "Bank Account",
+  savings: "HYSA Savings",
+  investingCash: "Brokerage Cash",
+  invested: "Invested Portfolio",
   deposited: "Deposited",
   stocks: "Stocks and REITs",
   "safe-saver": "Safe Saver",

@@ -1,11 +1,46 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Landmark, PiggyBank, TrendingUp, Wallet } from "lucide-react";
+import { Landmark, PiggyBank, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 import { formatPeso, formatSignedPct, formatSignedPeso } from "../lib/format.ts";
 import { holdings, invested, savingsDelta, type SimState } from "../lib/simulate.ts";
+import { WALLET_META, type WalletTone } from "../lib/wallets.ts";
 
 interface Props {
   state: SimState;
   onPayday: () => void;
+}
+
+function WalletCard({
+  tone,
+  icon: Icon,
+  value,
+  meta,
+  action,
+}: {
+  tone: WalletTone;
+  icon: LucideIcon;
+  value: string;
+  meta: ReactNode;
+  action?: ReactNode;
+}) {
+  const colors = WALLET_META[tone];
+  return (
+    <div
+      className="card relative overflow-hidden p-4"
+      style={{ backgroundColor: colors.soft, boxShadow: `inset 3px 0 0 ${colors.accent}` }}
+    >
+      <dt className="flex items-center justify-between gap-2 text-xs font-semibold" style={{ color: colors.ink }}>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full" style={{ backgroundColor: colors.accent }} aria-hidden="true" />
+          <Icon className="size-3.5" aria-hidden="true" />
+          {colors.label}
+        </span>
+        {action}
+      </dt>
+      <dd className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{value}</dd>
+      <dd className="mt-1 text-xs">{meta}</dd>
+    </div>
+  );
 }
 
 export default function SummaryCards({ state, onPayday }: Props) {
@@ -17,57 +52,51 @@ export default function SummaryCards({ state, onPayday }: Props) {
 
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div className="card border-brand-500/40 bg-brand-soft/40 p-4 ring-1 ring-brand-500/20">
-        <dt className="flex items-center gap-1.5 text-xs font-semibold text-brand-ink">
-          <TrendingUp className="size-3.5" aria-hidden="true" />
-          Invested Portfolio
-        </dt>
-        <dd className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{formatPeso(value)}</dd>
-        <dd className={`mt-1 text-xs font-semibold tabular-nums ${gain >= 0 ? "text-positive" : "text-negative"}`}>
-          {formatSignedPeso(gain)} · {formatSignedPct(gainPct)}
-        </dd>
-      </div>
-
-      <div className="card p-4">
-        <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Wallet className="size-3.5" aria-hidden="true" />
-            Brokerage Cash
+      <WalletCard
+        tone="invested"
+        icon={TrendingUp}
+        value={formatPeso(value)}
+        meta={
+          <span className={`font-semibold tabular-nums ${gain >= 0 ? "text-positive" : "text-negative"}`}>
+            {formatSignedPeso(gain)} · {formatSignedPct(gainPct)}
           </span>
-          <Link to="/market" className="font-semibold text-brand-ink hover:underline">
+        }
+      />
+      <WalletCard
+        tone="brokerage"
+        icon={Wallet}
+        value={formatPeso(state.investingCash)}
+        meta={<span className="text-ink-muted">Buying Power</span>}
+        action={
+          <Link to="/market" className="font-semibold hover:underline" style={{ color: WALLET_META.brokerage.ink }}>
             Trade
           </Link>
-        </dt>
-        <dd className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{formatPeso(state.investingCash)}</dd>
-        <dd className="mt-1 text-xs text-ink-muted">Buying Power</dd>
-      </div>
-
-      <div className="card p-4">
-        <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-          <PiggyBank className="size-3.5" aria-hidden="true" />
-          HYSA Savings
-        </dt>
-        <dd className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{formatPeso(state.savingsBalance)}</dd>
-        <dd className="mt-1">
-          <span className="inline-flex min-h-5 items-center rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-brand-ink">
+        }
+      />
+      <WalletCard
+        tone="savings"
+        icon={PiggyBank}
+        value={formatPeso(state.savingsBalance)}
+        meta={
+          <span
+            className="inline-flex min-h-5 items-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
+            style={{ backgroundColor: WALLET_META.savings.soft, color: WALLET_META.savings.ink }}
+          >
             {formatSignedPeso(delta)} vs. Bank
           </span>
-        </dd>
-      </div>
-
-      <div className="card p-4">
-        <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Landmark className="size-3.5" aria-hidden="true" />
-            Bank Account
-          </span>
-          <button type="button" onClick={onPayday} className="font-semibold text-brand-ink hover:underline">
+        }
+      />
+      <WalletCard
+        tone="bank"
+        icon={Landmark}
+        value={formatPeso(state.bankBalance)}
+        meta={<span className="text-ink-muted">Payroll wallet</span>}
+        action={
+          <button type="button" onClick={onPayday} className="font-semibold hover:underline" style={{ color: WALLET_META.bank.ink }}>
             + Payday
           </button>
-        </dt>
-        <dd className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{formatPeso(state.bankBalance)}</dd>
-        <dd className="mt-1 text-xs text-ink-muted">Payroll wallet</dd>
-      </div>
+        }
+      />
     </dl>
   );
 }

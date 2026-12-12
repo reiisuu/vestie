@@ -3,11 +3,12 @@ import { ArrowLeft, Newspaper } from "lucide-react";
 import FictionalBadge from "../components/FictionalBadge.tsx";
 import PriceChart from "../components/PriceChart.tsx";
 import TradePanel from "../components/TradePanel.tsx";
+import { nextDividend } from "../data/dividends.ts";
 import { eventsBetween, eventTags, type InstrumentId } from "../data/events.ts";
 import { FUNDS } from "../data/funds.ts";
 import { STOCKS } from "../data/stocks.ts";
 import { useSimulation } from "../hooks/useSimulation.ts";
-import { dateForDay, formatLongDate } from "../lib/calendar.ts";
+import { dateForDay, formatLongDate, formatShortDate } from "../lib/calendar.ts";
 import { formatCompactCount, formatCompactPeso, formatCount, formatPeso, formatSignedPct, formatSignedPeso } from "../lib/format.ts";
 import { resolveInstrument } from "../lib/instruments.ts";
 import { HISTORY_DAYS, dailyChange, dayStats, lastTradingDay, priceRange } from "../lib/prices.ts";
@@ -17,6 +18,17 @@ import NotFound from "./NotFound.tsx";
 interface Fact {
   label: string;
   value: string;
+}
+
+function dividendFacts(id: string, day: number): Fact[] {
+  const upcoming = nextDividend(id, day);
+  if (!upcoming) return [];
+  return [
+    { label: "Payout / Share", value: formatPeso(upcoming.policy.dividendPerShareCentavos) },
+    { label: "Next Ex-Dividend", value: formatShortDate(dateForDay(upcoming.exDay)) },
+    { label: "Next Payout", value: formatShortDate(dateForDay(upcoming.payoutDay)) },
+    { label: "Dividend Tax", value: "10% PH final withholding tax" },
+  ];
 }
 
 function FactGrid({ id, title, facts, columns }: { id: string; title: string; facts: Fact[]; columns: string }) {
@@ -110,6 +122,7 @@ export default function StockDetail() {
       { label: "52-Week Range", value: yearRange },
       { label: "Risk", value: `${fund.risk} of 3` },
       { label: "Category", value: fund.category },
+      ...dividendFacts(instrument.id, state.day),
     ];
     about = {
       heading: `About ${fund.name}`,
@@ -135,6 +148,7 @@ export default function StockDetail() {
       { label: "P/E Ratio", value: (price / stock.eps).toFixed(1) },
       { label: reit ? "Distribution Yield" : "Dividend Yield", value: `${(stock.dividendYield * 100).toFixed(1)}%` },
       { label: "Volume", value: formatCompactCount(stats.volume) },
+      ...dividendFacts(instrument.ticker, state.day),
     ];
     about = {
       heading: `About ${stock.name}`,

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { History } from "lucide-react";
+import { dividendLabel, dividendPolicy, formatDividendQuantity } from "../data/dividends.ts";
 import { FUNDS } from "../data/funds.ts";
 import { dateForDay, formatShortDate } from "../lib/calendar.ts";
 import { formatCount, formatPeso } from "../lib/format.ts";
@@ -86,7 +87,24 @@ function describe(entry: LedgerEntry): {
         amount: `+${formatPeso(entry.amount)}`,
         amountColor: WALLET_META.brokerage.ink,
       };
-    default:
+    case "dividend": {
+      const perShare = dividendPolicy(entry.id)?.dividendPerShareCentavos ?? 0;
+      return {
+        type: badge("Dividend", "brokerage"),
+        text: (
+          <>
+            <Link to={instrumentPath(entry.id)} className="font-semibold hover:text-brand-ink">
+              {dividendLabel(entry.id)}
+            </Link>
+            {` Dividend: ${formatDividendQuantity(entry.id, entry.quantity)} × ${formatPeso(perShare)} (${formatPeso(entry.gross)} gross − ${formatPeso(entry.tax)} 10% tax) → +${formatPeso(entry.net)} to Brokerage`}
+          </>
+        ),
+        amount: `+${formatPeso(entry.net)}`,
+        amountColor: WALLET_META.brokerage.ink,
+      };
+    }
+    case "buy":
+    case "sell":
       return {
         type: badge(entry.kind === "buy" ? "Buy" : "Sell", entry.kind === "buy" ? "invested" : "brokerage"),
         text: (

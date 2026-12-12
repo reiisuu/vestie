@@ -13,7 +13,8 @@ function recapText(recap: Recap): string {
     `Bank ${formatPeso(recap.bankBalance)}, savings ${formatPeso(recap.savingsBalance)}, ` +
     `buying power ${formatPeso(recap.investingCash)}, invested ${formatPeso(recap.invested)}, ` +
     `net worth ${formatPeso(recap.netWorth)} (${formatSignedPct(recap.gainPct)}). ` +
-    `A HYSA earned ${formatPeso(recap.savingsDelta)} more than a traditional bank.${best} ` +
+    `A HYSA earned ${formatPeso(recap.savingsDelta)} more than a traditional bank. ` +
+    `Dividends earned ${formatPeso(recap.dividendsEarned)} (net of 10% tax).${best} ` +
     `Turn your bets into assets: ${window.location.origin}/simulate`
   );
 }
@@ -46,6 +47,7 @@ export default function RecapCard({ recap }: { recap: Recap }) {
 
   const rows = [
     { label: "Net Worth", value: formatPeso(recap.netWorth) },
+    { label: "Dividends Earned", value: formatPeso(recap.dividendsEarned) },
     { label: "HYSA Delta", value: formatSignedPeso(recap.savingsDelta) },
     { label: "Tier", value: SAVINGS_TIERS[recap.savingsTier].shortLabel },
     { label: "Paydays", value: String(recap.paydays) },

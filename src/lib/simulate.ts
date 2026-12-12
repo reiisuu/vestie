@@ -1,8 +1,19 @@
+import {
+  DIVIDEND_TAX_BPS,
+  dividendGross,
+  dividendLabel,
+  dividendPayoutsBetween,
+  isDividendId,
+  withholdDividendTax,
+  type DividendId,
+} from "../data/dividends.ts";
 import { FUND_IDS, FUNDS, DEFAULT_PRESET, PRESET_IDS, PRESETS, isFundId, type FundId, type FundPercentages, type PresetId } from "../data/funds.ts";
 import { DEFAULT_SAVINGS_TIER, FINAL_TAX_BPS, isSavingsTier, SAVINGS_TIERS, type SavingsTier } from "../data/savings.ts";
 import { isTicker, STOCKS, TICKERS, type Ticker } from "../data/stocks.ts";
 import { dateForDay, daysBetween, firstOfNextMonth, isPayday, nextPaydayAfter, START_DATE } from "./calendar.ts";
 import { priceOn } from "./prices.ts";
+
+export { DIVIDEND_TAX_BPS, dividendLabel, type DividendId };
 
 /** Fund holdings are stored in micro-units: 1 unit = 1,000,000 micro-units. */
 export const MICRO = 1_000_000;
@@ -26,7 +37,17 @@ export type LedgerEntry =
   | { kind: "transfer"; day: number; from: Wallet; to: Wallet; amount: number }
   | { kind: "fund"; day: number; id: FundId; amount: number; units: number }
   | { kind: "fund-sell"; day: number; id: FundId; amount: number; units: number }
-  | { kind: "buy" | "sell"; day: number; ticker: Ticker; shares: number; price: number };
+  | { kind: "buy" | "sell"; day: number; ticker: Ticker; shares: number; price: number }
+  | {
+      kind: "dividend";
+      day: number;
+      id: DividendId;
+      /** Shares (stocks/REITs) or micro-units (funds) eligible before Ex-Date. */
+      quantity: number;
+      gross: number;
+      tax: number;
+      net: number;
+    };
 
 export interface Snapshot {
   day: number;
@@ -168,8 +189,25 @@ export function monthStartsBetween(fromDay: number, toDay: number, start: string
   return days;
 }
 
+/** Position size after all ledger activity with day < beforeDay (Ex-Date cutoff). */
+export function quantityBeforeDay(ledger: readonly LedgerEntry[], id: DividendId, beforeDay: number): number {
+  let qty = 0;
+  for (const entry of ledger) {
+    if (entry.day >= beforeDay) continue;
+    if (isFundId(id)) {
+      if (entry.kind === "fund" && entry.id === id) qty += entry.units;
+      if (entry.kind === "fund-sell" && entry.id === id) qty -= entry.units;
+    } else {
+      if (entry.kind === "buy" && entry.ticker === id) qty += entry.shares;
+      if (entry.kind === "sell" && entry.ticker === id) qty -= entry.shares;
+    }
+  }
+  return Math.max(0, qty);
+}
+
 function advanceTo(state: SimState, toDay: number): SimState {
   let savingsBalance = state.savingsBalance;
+  let investingCash = state.investingCash;
   const ledger = [...state.ledger];
   for (const day of monthStartsBetween(state.day, toDay, state.startDate)) {
     const amount = monthlyInterest(savingsBalance, state.savingsTier);
@@ -177,7 +215,19 @@ function advanceTo(state: SimState, toDay: number): SimState {
     savingsBalance += amount;
     ledger.push({ kind: "interest", day, amount });
   }
-  return { ...state, day: toDay, savingsBalance, ledger };
+  for (const { policy, exDay, payoutDay } of dividendPayoutsBetween(state.day + 1, toDay)) {
+    if (ledger.some((entry) => entry.kind === "dividend" && entry.id === policy.id && entry.day === payoutDay)) {
+      continue;
+    }
+    const quantity = quantityBeforeDay(ledger, policy.id, exDay);
+    if (quantity <= 0) continue;
+    const gross = dividendGross(policy.id, quantity, policy.dividendPerShareCentavos);
+    const { tax, net } = withholdDividendTax(gross);
+    if (gross <= 0) continue;
+    investingCash += net;
+    ledger.push({ kind: "dividend", day: payoutDay, id: policy.id, quantity, gross, tax, net });
+  }
+  return { ...state, day: toDay, savingsBalance, investingCash, ledger };
 }
 
 /** Signed savings flows from transfers into/out of savings (no interest). */
@@ -540,6 +590,11 @@ export function interestEarned(state: SimState): number {
   return state.ledger.reduce((total, entry) => (entry.kind === "interest" ? total + entry.amount : total), 0);
 }
 
+/** Cumulative cash dividends credited to Brokerage, net of 10% final tax. */
+export function dividendsEarned(state: SimState): number {
+  return state.ledger.reduce((total, entry) => (entry.kind === "dividend" ? total + entry.net : total), 0);
+}
+
 export type HoldingKind = "fund" | "stock" | "reit";
 
 export interface Holding {
@@ -617,6 +672,8 @@ export interface Recap {
   gainPct: number;
   savingsTier: SavingsTier;
   savingsDelta: number;
+  /** Net cash dividends (after 10% PH final tax) credited to Brokerage. */
+  dividendsEarned: number;
   best: { id: FundId | Ticker; name: string; gainPct: number } | null;
 }
 
@@ -644,6 +701,7 @@ export function buildRecap(state: SimState): Recap {
     gainPct: total === 0 ? 0 : (gain / total) * 100,
     savingsTier: state.savingsTier,
     savingsDelta: savingsDelta(state),
+    dividendsEarned: dividendsEarned(state),
     best,
   };
 }
@@ -702,6 +760,9 @@ export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): Va
         case "interest":
           savings += entry.amount;
           break;
+        case "dividend":
+          cash += entry.net;
+          break;
         case "transfer": {
           const next = applyTransferBalances(bank, savings, cash, entry.from, entry.to, entry.amount);
           bank = next.bank;
@@ -717,10 +778,12 @@ export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): Va
           cash += entry.amount;
           units[entry.id] -= entry.units;
           break;
-        default: {
+        case "buy":
+        case "sell": {
           const sign = entry.kind === "buy" ? 1 : -1;
           cash -= sign * entry.shares * entry.price;
           shares[entry.ticker] += sign * entry.shares;
+          break;
         }
       }
       cursor++;
@@ -793,6 +856,17 @@ function isLedgerEntry(value: unknown): value is LedgerEntry {
     case "buy":
     case "sell":
       return isTicker(value.ticker) && isValidShareCount(value.shares as number) && isCount(value.price);
+    case "dividend":
+      return (
+        isDividendId(value.id) &&
+        isCount(value.quantity) &&
+        (value.quantity as number) >= 1 &&
+        isCount(value.gross) &&
+        isCount(value.tax) &&
+        isCount(value.net) &&
+        (value.net as number) === (value.gross as number) - (value.tax as number) &&
+        (value.tax as number) === Math.floor(((value.gross as number) * DIVIDEND_TAX_BPS) / 10_000)
+      );
     default:
       return false;
   }

@@ -203,6 +203,195 @@
   }
 }
 
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes border-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(16 185 129 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(56 189 248 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 35%, transparent 75%);
+}
+
+.hero-spotlight {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 20%, rgb(16 185 129 / 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 75% 15%, rgb(56 189 248 / 0.14), transparent 65%);
+}
+
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(16 185 129 / 0.16), transparent 55%);
+  z-index: 0;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-ink) 45%, var(--line));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.preview-shimmer {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 1px;
+  background: linear-gradient(120deg, var(--wallet-invested), var(--wallet-brokerage), var(--wallet-savings), var(--wallet-bank), var(--wallet-invested));
+  background-size: 200% 200%;
+}
+
+.preview-shimmer-inner {
+  border-radius: calc(1.5rem - 1px);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wallet-balance {
+  display: inline-block;
+}
+
+.stat-bar {
+  transform-origin: left center;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cashflow-path {
+  stroke-dasharray: 8 6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-up {
+    animation: reveal-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .reveal-delay-1 {
+    animation-delay: 40ms;
+  }
+  .reveal-delay-2 {
+    animation-delay: 80ms;
+  }
+  .reveal-delay-3 {
+    animation-delay: 120ms;
+  }
+  .reveal-delay-4 {
+    animation-delay: 160ms;
+  }
+  .reveal-delay-5 {
+    animation-delay: 200ms;
+  }
+
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .scroll-reveal[data-revealed="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .preview-shimmer:hover {
+    animation: border-shimmer 2.4s linear infinite;
+  }
+
+  @keyframes cashflow-dash {
+    to {
+      stroke-dashoffset: -56;
+    }
+  }
+
+  @keyframes spark-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .cashflow-path {
+    animation: cashflow-dash 2.8s linear infinite;
+  }
+
+  .cashflow-path-delay {
+    animation-delay: 0.55s;
+  }
+
+  .spark-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: spark-draw 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .wallet-balance {
+    animation: reveal-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up,
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cashflow-pulse,
+  .cashflow-pulse * {
+    display: none;
+  }
+
+  .spotlight-card:hover {
+    transform: none;
+  }
+
+  .preview-shimmer:hover {
+    animation: none;
+  }
+}
+
 .animate-ticker {
   animation: ticker 45s linear infinite;
 }

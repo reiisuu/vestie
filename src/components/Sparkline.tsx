@@ -6,10 +6,12 @@ interface Props {
   className?: string;
   /** Fills the area under the line. */
   area?: boolean;
+  /** Draw the stroke with a dashoffset reveal when motion is allowed. */
+  animate?: boolean;
 }
 
 /** A tiny trend line. Green when the period ended higher, red when lower. */
-export default function Sparkline({ values, label, width = 96, height = 32, className, area = false }: Props) {
+export default function Sparkline({ values, label, width = 96, height = 32, className, area = false, animate = false }: Props) {
   if (values.length < 2) return null;
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -40,9 +42,11 @@ export default function Sparkline({ values, label, width = 96, height = 32, clas
         fill="none"
         stroke={color}
         strokeWidth="1.75"
+        pathLength={animate ? 1 : undefined}
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
         strokeLinecap="round"
+        className={animate ? "spark-draw" : undefined}
       />
     </svg>
   );

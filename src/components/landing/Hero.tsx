@@ -1,28 +1,31 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { HERO } from "../../data/landing.ts";
+import CashflowBeam from "./CashflowBeam.tsx";
 import ProductPreview from "./ProductPreview.tsx";
 
 export default function Hero() {
   return (
     <section className="relative overflow-hidden">
+      <div className="hero-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="hero-grid pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
       <div className="glow left-1/2 top-[-12rem] size-[44rem] -translate-x-1/2" aria-hidden="true" />
       <div className="glow-accent -left-40 top-40 size-[28rem]" aria-hidden="true" />
       <div className="glow-accent -right-40 top-10 size-[24rem]" aria-hidden="true" />
 
       <div className="relative mx-auto flex min-h-[calc(100svh-9rem)] max-w-6xl flex-col items-center justify-center px-4 py-16 text-center">
-        <p className="label-pill">
+        <p className="label-pill reveal-up reveal-delay-1">
           <Sparkles className="size-3.5" aria-hidden="true" />
           {HERO.label}
         </p>
-        <h1 className="mt-6 text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+        <h1 className="reveal-up reveal-delay-2 mt-6 text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
           <span className="block">{HERO.headline[0]}</span>
           <span className="block bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent dark:from-brand-300 dark:via-brand-400 dark:to-accent-300">
             {HERO.headline[1]}
           </span>
         </h1>
-        <p className="mt-6 max-w-2xl text-lg text-ink-muted sm:text-xl">{HERO.body}</p>
-        <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+        <p className="reveal-up reveal-delay-3 mt-6 max-w-2xl text-lg text-ink-muted sm:text-xl">{HERO.body}</p>
+        <div className="reveal-up reveal-delay-4 mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
           <Link to="/simulate" className="btn-primary px-7 py-3.5 text-base">
             {HERO.primary}
             <ArrowRight className="size-5" aria-hidden="true" />
@@ -32,6 +35,7 @@ export default function Hero() {
             {HERO.secondary}
           </Link>
         </div>
+        <CashflowBeam />
       </div>
       <div className="relative mx-auto max-w-5xl px-4 pb-20">
         <ProductPreview />

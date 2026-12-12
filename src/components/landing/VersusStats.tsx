@@ -1,6 +1,8 @@
 import { Dices, ExternalLink, GraduationCap, PiggyBank } from "lucide-react";
 import { formatStat, STATS, type Stat } from "../../data/stats.ts";
 import { useCountUp } from "../../hooks/useCountUp.ts";
+import { useReveal } from "../../hooks/useReveal.ts";
+import SpotlightCard from "./SpotlightCard.tsx";
 
 function Source({ stat }: { stat: Stat }) {
   return (
@@ -32,9 +34,11 @@ const investing = STATS.retailStockAccounts;
 const ratio = betting.amount / investing.amount;
 
 export default function VersusStats() {
+  const { ref, revealed } = useReveal<HTMLDivElement>();
+
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <div className="card p-6 sm:p-8 lg:col-span-3">
+    <div ref={ref} data-revealed={revealed} className="scroll-reveal grid gap-5 lg:grid-cols-3">
+      <SpotlightCard className="card p-6 sm:p-8 lg:col-span-3">
         <h3 className="text-lg font-semibold">Accounts, Drawn to Scale</h3>
         <p className="mt-1 text-sm text-ink-muted">
           For every retail stock account, there are about {Math.round(ratio)} registered e-gaming accounts.
@@ -42,6 +46,7 @@ export default function VersusStats() {
         <div className="mt-6 space-y-5">
           {[betting, investing].map((stat) => {
             const isBetting = stat.side === "betting";
+            const widthPct = (stat.amount / betting.amount) * 100;
             return (
               <div key={stat.id}>
                 <div className="flex items-baseline justify-between gap-3">
@@ -53,14 +58,15 @@ export default function VersusStats() {
                     )}
                     {isBetting ? "E-Gaming Accounts" : "Retail Stock Accounts"}
                   </p>
-                  <p className="text-2xl font-extrabold tabular-nums sm:text-3xl">{formatStat(stat)}</p>
+                  <CountUp stat={stat} className="text-2xl font-extrabold tabular-nums sm:text-3xl" />
                 </div>
                 <div className="mt-2 h-6 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                   <div
-                    className="h-full rounded-full"
+                    className="stat-bar h-full rounded-full"
                     style={{
-                      width: `${(stat.amount / betting.amount) * 100}%`,
+                      width: `${widthPct}%`,
                       backgroundColor: isBetting ? "var(--chart-betting)" : "var(--chart-investing)",
+                      transform: revealed ? "scaleX(1)" : "scaleX(0)",
                     }}
                   />
                 </div>
@@ -71,32 +77,34 @@ export default function VersusStats() {
             );
           })}
         </div>
-      </div>
+      </SpotlightCard>
 
-      <div className="card p-6">
+      <SpotlightCard className="card p-6">
         <Dices className="size-5 text-negative" aria-hidden="true" />
         <CountUp stat={STATS.egamingRevenue} className="mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />
         <p className="mt-2 text-sm text-ink-muted">{STATS.egamingRevenue.label}</p>
         <p className="text-xs text-ink-muted">{STATS.egamingRevenue.note}</p>
         <Source stat={STATS.egamingRevenue} />
-      </div>
-      <div className="card p-6">
+      </SpotlightCard>
+
+      <SpotlightCard className="card p-6">
         <PiggyBank className="size-5 text-positive" aria-hidden="true" />
         <CountUp stat={STATS.activeRetailAccounts} className="mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />
         <p className="mt-2 text-sm text-ink-muted">{STATS.activeRetailAccounts.label}</p>
         <p className="text-xs text-ink-muted">Most accounts that were opened are not being used to invest.</p>
         <Source stat={STATS.activeRetailAccounts} />
-      </div>
-      <div className="card relative overflow-hidden border-accent-500/40 p-6">
+      </SpotlightCard>
+
+      <SpotlightCard className="card relative overflow-hidden border-accent-500/40 p-6">
         <div className="glow-accent -right-16 -top-16 size-48" aria-hidden="true" />
         <GraduationCap className="relative size-5 text-accent-ink" aria-hidden="true" />
-        <p className="relative mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl">{formatStat(STATS.financialLiteracy)}</p>
+        <CountUp stat={STATS.financialLiteracy} className="relative mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />
         <p className="relative mt-2 text-sm text-ink-muted">{STATS.financialLiteracy.label}</p>
         <p className="relative text-xs text-ink-muted">
           {STATS.financialLiteracy.note} That is the gap the Enbi Academy is built to close.
         </p>
         <Source stat={STATS.financialLiteracy} />
-      </div>
+      </SpotlightCard>
     </div>
   );
 }

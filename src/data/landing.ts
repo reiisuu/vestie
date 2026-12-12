@@ -1,9 +1,9 @@
 export const HERO = {
   label: "Free Philippine Investing Simulator",
   headline: ["Turn Your Bets", "Into Assets."],
-  body: "Enbi is a free Philippine investing simulator. Split virtual paydays between savings and investing, trade made-up PSE-style stocks, REITs, and funds, and learn why time in the market beats luck at the table. No sign-up is needed.",
+  body: "Split virtual paydays between HYSA savings and brokerage, then practice with made-up PSE-style stocks, REITs, and funds.",
   primary: "Start Simulating",
-  secondary: "Explore the Academy",
+  secondary: "Explore Academy",
 } as const;
 
 export interface Feature {
@@ -18,29 +18,31 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "sandbox",
     title: "Payday Sandbox",
-    body: "Collect a virtual payday, split it between savings and investing, compare a high-yield savings account with a traditional bank, and watch your net worth grow day by day.",
+    body: "Bank → HYSA or Brokerage. Compare rates and watch net worth grow.",
     to: "/simulate",
-    cta: "Open the Sandbox",
+    cta: "Open Sandbox",
   },
   {
     id: "market",
     title: "Practice Market",
-    body: "Fictional Philippine stocks and REITs plus three funds, each with its own chart and key statistics. Spend your investing cash on whole shares or any peso amount of a fund.",
+    body: "Trade fictional stocks, REITs, and funds with Buying Power.",
     to: "/market",
-    cta: "Browse the Market",
+    cta: "Browse Market",
   },
   {
     id: "academy",
     title: "Enbi Academy",
-    body: "Three short modules with lessons, hands-on calculators, and quizzes, all linked to official BSP, Pag-IBIG, and PSE sources.",
+    body: "Short modules with lessons, tools, and quizzes from BSP and PSE sources.",
     to: "/learn",
     cta: "Start Learning",
   },
   {
     id: "realistic",
     title: "Realistic Mode",
-    body: "Paydays arrive on the 15th and the 30th, just like a real job. Move one day at a time or skip ahead to the next payday.",
+    body: "Paydays on the 15th and 30th. Advance one day or skip ahead.",
     to: "/simulate",
-    cta: "Try Realistic Mode",
+    cta: "Try Realistic",
   },
 ];
+
+export const SAMPLE_PAYDAY = 250_000; // ₱2,500.00

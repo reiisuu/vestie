@@ -8,11 +8,11 @@ const BetVsInvest = lazy(() => import("../components/landing/BetVsInvest.tsx"));
 function SectionHeader({ id, label, title, body }: { id: string; label: string; title: string; body: string }) {
   return (
     <div className="mx-auto max-w-3xl text-center">
-      <p className="label-pill">{label}</p>
+      <p className="label-pill text-xs sm:text-sm">{label}</p>
       <h2 id={id} className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
         {title}
       </h2>
-      <p className="mt-4 text-lg text-ink-muted">{body}</p>
+      <p className="mt-4 text-base text-ink-muted sm:text-lg">{body}</p>
     </div>
   );
 }

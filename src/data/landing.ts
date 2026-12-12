@@ -20,8 +20,8 @@ export const FINAL_CTA = {
   secondary: "Explore Academy",
 } as const;
 
-/** Public Google Form for product feedback. Replace when a live form URL is ready. */
-export const FEEDBACK_FORM_URL = "https://forms.gle/FEEDBACK_FORM_URL";
+/** Anonymous Padlet board for product feedback — no sign-in required. */
+export const FEEDBACK_URL = "https://padlet.com/ccchua1290/my-phenomenal-padlet-s026bie5sucm2u9oqclp";
 
 export const SITE_CREDIT = "made by ceelin chuables";
 

@@ -1,5 +1,5 @@
 import { MessageSquarePlus } from "lucide-react";
-import { FEEDBACK_FORM_URL, SITE_CREDIT } from "../data/landing.ts";
+import { FEEDBACK_URL, SITE_CREDIT } from "../data/landing.ts";
 
 export default function Footer() {
   return (
@@ -12,13 +12,14 @@ export default function Footer() {
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
           <a
-            href={FEEDBACK_FORM_URL}
+            href={FEEDBACK_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            title="Drop anonymous notes or bugs — no sign-in required"
             className="btn-primary px-5 py-2.5 text-sm font-semibold shadow-md"
           >
             <MessageSquarePlus className="size-4" aria-hidden="true" />
-            Send Feedback
+            Anonymous Feedback Pad
             <span className="sr-only">(opens in a new tab)</span>
           </a>
           <p className="text-sm font-medium text-ink">{SITE_CREDIT}</p>

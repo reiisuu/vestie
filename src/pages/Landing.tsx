@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
+import AmbientMotif from "../components/landing/AmbientMotif.tsx";
 import BentoGrid from "../components/landing/BentoGrid.tsx";
 import Hero from "../components/landing/Hero.tsx";
 import ScrollProgress from "../components/landing/ScrollProgress.tsx";
@@ -28,38 +29,44 @@ export default function Landing() {
       <ScrollProgress />
       <Hero />
 
-      <section aria-labelledby="gap-heading" className="relative mx-auto max-w-6xl px-4 pb-16 pt-10 sm:pb-20 sm:pt-12">
-        <SectionHeader
-          id="gap-heading"
-          label="The Peso Gap"
-          title="Same Habit, Opposite Results"
-          body="Move the sliders to see what a weekly bet costs you over time, and what the same amount could grow into if you invested it instead."
-        />
-        <SectionReveal className="mt-10">
-          <Suspense
-            fallback={
-              <div className="card flex h-96 items-center justify-center text-sm text-ink-muted" role="status">
-                Loading the calculator…
-              </div>
-            }
-          >
-            <BetVsInvest />
-          </Suspense>
-        </SectionReveal>
+      <section aria-labelledby="gap-heading" className="relative overflow-hidden pb-16 pt-10 sm:pb-20 sm:pt-12">
+        <AmbientMotif variant="versus" />
+        <div className="relative z-10 mx-auto max-w-6xl px-4">
+          <SectionHeader
+            id="gap-heading"
+            label="The Peso Gap"
+            title="Same Habit, Opposite Results"
+            body="Move the sliders to see what a weekly bet costs you over time, and what the same amount could grow into if you invested it instead."
+          />
+          <SectionReveal className="mt-10">
+            <Suspense
+              fallback={
+                <div className="card flex h-96 items-center justify-center text-sm text-ink-muted" role="status">
+                  Loading the calculator…
+                </div>
+              }
+            >
+              <BetVsInvest />
+            </Suspense>
+          </SectionReveal>
+        </div>
       </section>
 
       <div className="section-divider mx-auto max-w-6xl px-4" aria-hidden="true" />
 
-      <section aria-labelledby="stats-heading" className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div className="glow-accent -left-40 top-20 size-96" aria-hidden="true" />
-        <SectionHeader
-          id="stats-heading"
-          label="Betting vs. Investing in the Philippines"
-          title="The Numbers Behind Enbi"
-          body="Online betting is booming while most investment accounts sit unused. Every figure below links to its official source."
-        />
-        <div className="relative mt-10">
-          <VersusStats />
+      <section aria-labelledby="stats-heading" className="relative overflow-hidden py-16 sm:py-20">
+        <AmbientMotif variant="versus" />
+        <div className="glow-accent -left-40 top-20 z-0 size-96" aria-hidden="true" />
+        <div className="relative z-10 mx-auto max-w-6xl px-4">
+          <SectionHeader
+            id="stats-heading"
+            label="Betting vs. Investing in the Philippines"
+            title="The Numbers Behind Enbi"
+            body="Online betting is booming while most investment accounts sit unused. Every figure below links to its official source."
+          />
+          <div className="relative mt-10">
+            <VersusStats />
+          </div>
         </div>
       </section>
 

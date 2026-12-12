@@ -1,19 +1,21 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { HERO } from "../../data/landing.ts";
+import AmbientMotif from "./AmbientMotif.tsx";
 import CashflowBeam from "./CashflowBeam.tsx";
 import MarketPills from "./MarketPills.tsx";
 
 export default function Hero() {
   return (
     <section className="relative overflow-hidden pb-4 pt-6 sm:pb-6 sm:pt-8">
-      <div className="hero-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="hero-grid pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
-      <div className="glow left-1/2 top-[-12rem] size-[44rem] -translate-x-1/2" aria-hidden="true" />
-      <div className="glow-accent -left-40 top-40 size-[28rem]" aria-hidden="true" />
-      <div className="glow-accent -right-40 top-10 size-[24rem]" aria-hidden="true" />
+      <div className="hero-spotlight pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+      <div className="hero-grid pointer-events-none absolute inset-0 z-0 opacity-80" aria-hidden="true" />
+      <AmbientMotif variant="hero" />
+      <div className="glow left-1/2 top-[-12rem] z-0 size-[44rem] -translate-x-1/2" aria-hidden="true" />
+      <div className="glow-accent -left-40 top-40 z-0 size-[28rem]" aria-hidden="true" />
+      <div className="glow-accent -right-40 top-10 z-0 size-[24rem]" aria-hidden="true" />
 
-      <div className="relative mx-auto flex min-h-[min(88svh,52rem)] max-w-6xl flex-col items-center justify-center px-4 py-12 text-center sm:py-16">
+      <div className="relative z-10 mx-auto flex min-h-[min(88svh,52rem)] max-w-6xl flex-col items-center justify-center px-4 py-12 text-center sm:py-16">
         <p className="label-pill reveal-up reveal-delay-1">
           <Sparkles className="size-3.5" aria-hidden="true" />
           {HERO.label}

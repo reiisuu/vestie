@@ -224,6 +224,16 @@
   }
 }
 
+@keyframes ambient-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--ambient-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--ambient-rot, 0deg) + 2deg));
+  }
+}
+
 @keyframes cta-sheen {
   0% {
     transform: translateX(-120%) skewX(-16deg);
@@ -416,6 +426,26 @@
     animation: pill-drift 5.6s ease-in-out 0.8s infinite;
   }
 
+  .ambient-float {
+    will-change: transform;
+    transform-origin: center;
+  }
+
+  .ambient-float-a {
+    --ambient-rot: -6deg;
+    animation: ambient-float 9s ease-in-out infinite;
+  }
+
+  .ambient-float-b {
+    --ambient-rot: 8deg;
+    animation: ambient-float 11s ease-in-out 1.2s infinite;
+  }
+
+  .ambient-float-c {
+    --ambient-rot: 4deg;
+    animation: ambient-float 10s ease-in-out 0.6s infinite;
+  }
+
   @keyframes cashflow-dash {
     to {
       stroke-dashoffset: -56;
@@ -469,7 +499,10 @@
   .cta-press:hover::after,
   .market-pill-1,
   .market-pill-2,
-  .market-pill-3 {
+  .market-pill-3,
+  .ambient-float-a,
+  .ambient-float-b,
+  .ambient-float-c {
     animation: none;
   }
 

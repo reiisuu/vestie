@@ -2,18 +2,18 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { HERO } from "../../data/landing.ts";
 import CashflowBeam from "./CashflowBeam.tsx";
-import ProductPreview from "./ProductPreview.tsx";
+import MarketPills from "./MarketPills.tsx";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden pb-4 pt-6 sm:pb-6 sm:pt-8">
       <div className="hero-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="hero-grid pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
       <div className="glow left-1/2 top-[-12rem] size-[44rem] -translate-x-1/2" aria-hidden="true" />
       <div className="glow-accent -left-40 top-40 size-[28rem]" aria-hidden="true" />
       <div className="glow-accent -right-40 top-10 size-[24rem]" aria-hidden="true" />
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-9rem)] max-w-6xl flex-col items-center justify-center px-4 py-16 text-center">
+      <div className="relative mx-auto flex min-h-[min(88svh,52rem)] max-w-6xl flex-col items-center justify-center px-4 py-12 text-center sm:py-16">
         <p className="label-pill reveal-up reveal-delay-1">
           <Sparkles className="size-3.5" aria-hidden="true" />
           {HERO.label}
@@ -26,20 +26,19 @@ export default function Hero() {
         </h1>
         <p className="reveal-up reveal-delay-3 mt-6 max-w-2xl text-lg text-ink-muted sm:text-xl">{HERO.body}</p>
         <div className="reveal-up reveal-delay-4 mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <Link to="/simulate" className="btn-primary px-7 py-3.5 text-base">
+          <Link to="/simulate" className="btn-primary cta-press px-7 py-3.5 text-base">
             {HERO.primary}
             <ArrowRight className="size-5" aria-hidden="true" />
           </Link>
-          <Link to="/learn" className="btn-secondary px-7 py-3.5 text-base">
+          <Link to="/learn" className="btn-secondary cta-press px-7 py-3.5 text-base">
             <BookOpen className="size-5" aria-hidden="true" />
             {HERO.secondary}
           </Link>
         </div>
+        <MarketPills />
         <CashflowBeam />
       </div>
-      <div className="relative mx-auto max-w-5xl px-4 pb-20">
-        <ProductPreview />
-      </div>
+      <div className="section-fade pointer-events-none absolute inset-x-0 bottom-0 h-16" aria-hidden="true" />
     </section>
   );
 }

@@ -72,13 +72,13 @@ export default function CashflowBeam() {
 
         <rect x="560" y="46" width="136" height="48" rx="14" fill="var(--wallet-invested-soft)" stroke="var(--wallet-invested)" />
         <text x="628" y="68" textAnchor="middle" fill="var(--wallet-invested-ink)" fontSize="12" fontWeight="700">
-          Portfolio
+          Market
         </text>
         <text x="628" y="84" textAnchor="middle" fill="var(--ink-muted)" fontSize="11">
           Stocks · REITs · Funds
         </text>
       </svg>
-      <p className="mt-2 text-center text-xs text-ink-muted">Payday lands in Bank, then splits to HYSA and Brokerage.</p>
+      <p className="mt-2 text-center text-xs text-ink-muted">Payday → HYSA / Brokerage → Market</p>
     </div>
   );
 }

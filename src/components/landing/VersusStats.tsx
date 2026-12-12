@@ -38,7 +38,7 @@ export default function VersusStats() {
 
   return (
     <div ref={ref} data-revealed={revealed} className="scroll-reveal grid gap-5 lg:grid-cols-3">
-      <SpotlightCard className="card p-6 sm:p-8 lg:col-span-3">
+      <SpotlightCard className="card card-shimmer stagger-child stagger-1 p-6 sm:p-8 lg:col-span-3">
         <h3 className="text-lg font-semibold">Accounts, Drawn to Scale</h3>
         <p className="mt-1 text-sm text-ink-muted">
           For every retail stock account, there are about {Math.round(ratio)} registered e-gaming accounts.
@@ -79,7 +79,7 @@ export default function VersusStats() {
         </div>
       </SpotlightCard>
 
-      <SpotlightCard className="card p-6">
+      <SpotlightCard className="card card-shimmer stagger-child stagger-2 p-6">
         <Dices className="size-5 text-negative" aria-hidden="true" />
         <CountUp stat={STATS.egamingRevenue} className="mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />
         <p className="mt-2 text-sm text-ink-muted">{STATS.egamingRevenue.label}</p>
@@ -87,7 +87,7 @@ export default function VersusStats() {
         <Source stat={STATS.egamingRevenue} />
       </SpotlightCard>
 
-      <SpotlightCard className="card p-6">
+      <SpotlightCard className="card card-shimmer stagger-child stagger-3 p-6">
         <PiggyBank className="size-5 text-positive" aria-hidden="true" />
         <CountUp stat={STATS.activeRetailAccounts} className="mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />
         <p className="mt-2 text-sm text-ink-muted">{STATS.activeRetailAccounts.label}</p>
@@ -95,7 +95,7 @@ export default function VersusStats() {
         <Source stat={STATS.activeRetailAccounts} />
       </SpotlightCard>
 
-      <SpotlightCard className="card relative overflow-hidden border-accent-500/40 p-6">
+      <SpotlightCard className="card card-shimmer relative stagger-child stagger-4 overflow-hidden border-accent-500/40 p-6">
         <div className="glow-accent -right-16 -top-16 size-48" aria-hidden="true" />
         <GraduationCap className="relative size-5 text-accent-ink" aria-hidden="true" />
         <CountUp stat={STATS.financialLiteracy} className="relative mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl" />

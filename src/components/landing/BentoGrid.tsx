@@ -18,16 +18,18 @@ const LAYOUT: Record<Feature["id"], string> = {
   realistic: "",
 };
 
+const STAGGER = ["stagger-1", "stagger-2", "stagger-3", "stagger-4"] as const;
+
 export default function BentoGrid() {
   const { ref, revealed } = useReveal<HTMLUListElement>();
 
   return (
     <ul ref={ref} data-revealed={revealed} className="scroll-reveal grid gap-5 md:grid-cols-3 md:grid-rows-2">
-      {FEATURES.map((feature) => {
+      {FEATURES.map((feature, index) => {
         const Icon = ICONS[feature.id];
         return (
-          <li key={feature.id} className={LAYOUT[feature.id]}>
-            <SpotlightCard className="card h-full overflow-hidden">
+          <li key={feature.id} className={`stagger-child ${STAGGER[index]} ${LAYOUT[feature.id]}`}>
+            <SpotlightCard className="card card-shimmer h-full overflow-hidden">
               <Link to={feature.to} className="group relative flex h-full flex-col p-6">
                 <span className="relative flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
                   <Icon className="size-5" aria-hidden="true" />

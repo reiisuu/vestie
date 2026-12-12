@@ -26,11 +26,17 @@ export default function Hero() {
         </h1>
         <p className="reveal-up reveal-delay-3 mt-6 max-w-2xl text-lg text-ink-muted sm:text-xl">{HERO.body}</p>
         <div className="reveal-up reveal-delay-4 mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <Link to="/simulate" className="btn-primary cta-press px-7 py-3.5 text-base">
+          <Link
+            to="/simulate"
+            className="btn-primary cta-press px-8 py-3.5 text-sm font-semibold shadow-lg shadow-brand-900/20 sm:text-base"
+          >
             {HERO.primary}
             <ArrowRight className="size-5" aria-hidden="true" />
           </Link>
-          <Link to="/learn" className="btn-secondary cta-press px-7 py-3.5 text-base">
+          <Link
+            to="/learn"
+            className="btn-secondary cta-press border-2 border-line bg-surface px-8 py-3.5 text-sm font-semibold shadow-md hover:border-brand-500 hover:bg-brand-soft sm:text-base"
+          >
             <BookOpen className="size-5" aria-hidden="true" />
             {HERO.secondary}
           </Link>

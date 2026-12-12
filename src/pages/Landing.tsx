@@ -87,11 +87,17 @@ export default function Landing() {
             </h2>
             <p className="stagger-child stagger-3 relative mx-auto mt-3 max-w-xl text-base text-ink-muted">{FINAL_CTA.body}</p>
             <div className="stagger-child stagger-4 relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/simulate" className="btn-primary cta-press px-7 py-3.5 text-base">
+              <Link
+                to="/simulate"
+                className="btn-primary cta-press px-8 py-3.5 text-sm font-semibold shadow-lg shadow-brand-900/20 sm:text-base"
+              >
                 {FINAL_CTA.primary}
                 <ArrowRight className="size-5" aria-hidden="true" />
               </Link>
-              <Link to="/learn" className="btn-secondary cta-press px-7 py-3.5 text-base">
+              <Link
+                to="/learn"
+                className="btn-secondary cta-press border-2 border-line bg-surface px-8 py-3.5 text-sm font-semibold shadow-md hover:border-brand-500 hover:bg-brand-soft sm:text-base"
+              >
                 <BookOpen className="size-5" aria-hidden="true" />
                 {FINAL_CTA.secondary}
               </Link>

@@ -151,7 +151,7 @@ export default function Simulate() {
                 <Holdings state={state} />
                 <PortfolioChart state={state} />
               </div>
-              <div className="space-y-5 lg:col-span-5">
+              <div className="lg:col-span-5">
                 <ActionPanel
                   state={state}
                   onNextDay={sim.nextDay}
@@ -163,6 +163,11 @@ export default function Simulate() {
                   onTransfer={sim.transfer}
                   onTier={sim.setSavingsTier}
                 />
+              </div>
+            </section>
+
+            <section aria-label="Auto-Invest and Recap" className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+              <div className="min-h-0 h-full">
                 <AllocationPanel
                   allocation={state.allocation}
                   budget={state.investingCash}
@@ -171,13 +176,13 @@ export default function Simulate() {
                   onPreset={sim.applyPreset}
                   onAutoInvest={sim.setAutoInvest}
                 />
+              </div>
+              <div className="min-h-0 h-full">
                 <RecapCard recap={buildRecap(state)} />
               </div>
             </section>
 
-            <div className="col-span-full">
-              <ActivityLog state={state} />
-            </div>
+            <ActivityLog state={state} />
           </div>
         ) : (
           <div id="panel-projections" role="tabpanel" aria-labelledby="tab-projections" className="relative mt-5">

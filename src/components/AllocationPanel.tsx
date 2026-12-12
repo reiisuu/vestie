@@ -32,9 +32,9 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
   const unassigned = budget - sum(allocation);
 
   return (
-    <section id="allocation" aria-labelledby="allocation-heading" className="card scroll-mt-24 p-5">
+    <section id="allocation" aria-labelledby="allocation-heading" className="card flex h-full scroll-mt-24 flex-col p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="allocation-heading" className="text-lg font-semibold">
+        <h2 id="allocation-heading" className="text-lg font-semibold tracking-tight sm:text-xl">
           Auto-Invest
         </h2>
         <label className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm font-semibold">

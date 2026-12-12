@@ -20,6 +20,11 @@ export const FINAL_CTA = {
   secondary: "Explore Academy",
 } as const;
 
+/** Public Google Form for product feedback. Replace when a live form URL is ready. */
+export const FEEDBACK_FORM_URL = "https://forms.gle/FEEDBACK_FORM_URL";
+
+export const SITE_CREDIT = "made by ceelin chuables";
+
 export interface Feature {
   id: "sandbox" | "market" | "academy" | "realistic";
   title: string;

@@ -55,10 +55,10 @@ export default function RecapCard({ recap }: { recap: Recap }) {
   ];
 
   return (
-    <section aria-labelledby="recap-heading" className="card relative overflow-hidden p-5">
+    <section aria-labelledby="recap-heading" className="card relative flex h-full flex-col overflow-hidden p-5 sm:p-6">
       <div className="glow -right-16 -top-16 size-48" aria-hidden="true" />
       <Sprout className="pointer-events-none absolute -bottom-6 -right-6 size-32 text-brand-ink opacity-[0.07]" aria-hidden="true" />
-      <h2 id="recap-heading" className="relative flex items-center gap-2 text-lg font-semibold">
+      <h2 id="recap-heading" className="relative flex items-center gap-2 text-lg font-semibold tracking-tight sm:text-xl">
         <Sprout className="size-5 text-brand-ink" aria-hidden="true" />
         Recap
       </h2>
@@ -81,13 +81,15 @@ export default function RecapCard({ recap }: { recap: Recap }) {
           </div>
         ))}
       </dl>
-      <button type="button" onClick={share} disabled={recap.paydays === 0} className="btn-secondary relative mt-4 w-full">
-        {status === "copied" ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
-        {status === "copied" ? "Copied" : "Share"}
-      </button>
-      <p className="relative mt-2 min-h-5 text-xs text-ink-muted" role="status">
-        {status === "failed" ? "Share failed." : "\u00a0"}
-      </p>
+      <div className="relative mt-auto pt-4">
+        <button type="button" onClick={share} disabled={recap.paydays === 0} className="btn-secondary w-full">
+          {status === "copied" ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
+          {status === "copied" ? "Copied" : "Share"}
+        </button>
+        <p className="mt-2 min-h-5 text-xs text-ink-muted" role="status">
+          {status === "failed" ? "Share failed." : "\u00a0"}
+        </p>
+      </div>
     </section>
   );
 }

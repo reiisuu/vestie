@@ -6,11 +6,12 @@ import PesoInput from "./PesoInput.tsx";
 
 interface Props {
   allocation: FundAmounts;
-  /** The investing share of each payday, in centavos. */
+  /** Current Buying Power, in centavos. */
   budget: number;
   enabled: boolean;
   onChange: (id: FundId, centavos: number) => void;
   onPreset: (preset: PresetId) => void;
+  onAutoInvest: (on: boolean) => void;
 }
 
 function RiskDots({ risk }: { risk: 1 | 2 | 3 }) {
@@ -26,24 +27,41 @@ function RiskDots({ risk }: { risk: 1 | 2 | 3 }) {
   );
 }
 
-export default function AllocationPanel({ allocation, budget, enabled, onChange, onPreset }: Props) {
+export default function AllocationPanel({ allocation, budget, enabled, onChange, onPreset, onAutoInvest }: Props) {
   const activePreset = presetForAllocation(allocation, budget);
   const unassigned = budget - sum(allocation);
 
   return (
     <section id="allocation" aria-labelledby="allocation-heading" className="card scroll-mt-24 p-5">
-      <h2 id="allocation-heading" className="text-lg font-semibold">
-        Auto-invest <span className="tabular-nums">{formatPeso(budget)}</span> of Each Payday
-      </h2>
-      <p className="mt-1 min-h-10 text-sm text-ink-muted">
-        {enabled
-          ? "Choose how much of your investing share goes into each fund. Each fund can never take more than what is left of your investing share. Changes apply to your next paydays."
-          : "Auto-invest is off, so your whole investing share stays as cash. Turn it on in the payday controls to use this split."}
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="allocation-heading" className="text-lg font-semibold">
+            Broker Auto-Invest
+          </h2>
+          <p className="mt-1 min-h-10 text-sm text-ink-muted">
+            {enabled
+              ? "On each payday, buy these funds using your existing Buying Power (never from the Bank Account deposit)."
+              : "Auto-invest is off. Your portfolio only changes when you place orders in the Market."}
+          </p>
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm font-semibold">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={enabled}
+            onChange={(event) => onAutoInvest(event.target.checked)}
+            className="size-4 accent-brand-600"
+          />
+          Auto-invest
+        </label>
+      </div>
 
       <fieldset disabled={!enabled} className={`min-h-[22rem] transition-opacity ${enabled ? "" : "opacity-50"}`}>
-        <legend className="sr-only">Fund Split</legend>
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Presets">
+        <legend className="sr-only">Fund Split of Buying Power</legend>
+        <p className="mt-4 text-sm font-medium">
+          Of <span className="tabular-nums">{formatPeso(budget)}</span> Buying Power
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Presets">
           {PRESET_IDS.map((preset) => (
             <button
               key={preset}
@@ -87,16 +105,16 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
                   id={sliderId}
                   type="range"
                   min={0}
-                  max={budget}
+                  max={Math.max(budget, 1)}
                   step={100}
-                  value={allocation[id]}
-                  aria-valuetext={`${formatPeso(allocation[id])}, ${pct.toFixed(0)}% of your investing share`}
+                  value={Math.min(allocation[id], budget)}
+                  aria-valuetext={`${formatPeso(allocation[id])}, ${pct.toFixed(0)}% of Buying Power`}
                   onChange={(event) => onChange(id, Number(event.target.value))}
                   className="mt-2 w-full accent-brand-600"
                 />
                 <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-ink-muted">
                   <span>
-                    {pct.toFixed(1)}% of your investing share. Room left: {formatPeso(cap - allocation[id])}.
+                    {pct.toFixed(1)}% of Buying Power. Room left: {formatPeso(Math.max(0, cap - allocation[id]))}.
                   </span>
                   <RiskDots risk={fund.risk} />
                 </div>
@@ -109,10 +127,10 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
       <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
           <Wallet className="size-4 text-brand-ink" aria-hidden="true" />
-          Stays as Investing Cash
+          Stays as Buying Power
         </span>
         <span className="tabular-nums" aria-live="polite">
-          {formatPeso(enabled ? unassigned : budget)} per payday
+          {formatPeso(enabled ? Math.max(0, unassigned) : budget)}
         </span>
       </div>
     </section>

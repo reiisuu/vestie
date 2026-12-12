@@ -11,20 +11,19 @@ const MICRO_BIG = BigInt(MICRO);
 export const MIN_PAYDAY = 50_000;
 export const MAX_PAYDAY = 20_000_000;
 export const DEFAULT_PAYDAY = 100_000;
-export const DEFAULT_SAVINGS_PCT = 20;
 /** Smallest fund order, in centavos (₱1). */
 export const MIN_FUND_ORDER = 100;
 
 export type Mode = "realistic" | "quick";
-export type Wallet = "savings" | "investing";
+export type Wallet = "bank" | "savings" | "investing";
 /** Centavos per fund. */
 export type FundAmounts = Record<FundId, number>;
 export type ShareCounts = Record<Ticker, number>;
 
 export type LedgerEntry =
-  | { kind: "payday"; day: number; amount: number; savings: number; investing: number }
+  | { kind: "payday"; day: number; amount: number }
   | { kind: "interest"; day: number; amount: number }
-  | { kind: "transfer"; day: number; to: Wallet; amount: number }
+  | { kind: "transfer"; day: number; from: Wallet; to: Wallet; amount: number }
   | { kind: "fund"; day: number; id: FundId; amount: number; units: number }
   | { kind: "fund-sell"; day: number; id: FundId; amount: number; units: number }
   | { kind: "buy" | "sell"; day: number; ticker: Ticker; shares: number; price: number };
@@ -36,29 +35,29 @@ export interface Snapshot {
 }
 
 export interface SimState {
-  version: 3;
+  version: 4;
   mode: Mode;
   day: number;
   startDate: string;
   paydayAmount: number;
-  /** Whole percent of each payday that goes to savings. The rest goes to investing cash. */
-  savingsPct: number;
   savingsTier: SavingsTier;
-  /** When on, `allocation` moves part of each investing share straight into funds. */
+  /** When on, payday also spends existing investingCash into funds per `allocation`. */
   autoInvest: boolean;
-  /** How much of each payday's investing share moves into each fund, in centavos. */
+  /** How much of Buying Power to auto-invest into each fund, in centavos. */
   allocation: FundAmounts;
+  /** Payroll / checking account. Paydays land here. */
+  bankBalance: number;
   savingsBalance: number;
-  /** Buying power shared by the Sandbox and the Market. */
+  /** Brokerage Buying Power. */
   investingCash: number;
-  /** Micro-units held per fund. */
   fundUnits: FundAmounts;
   stockShares: ShareCounts;
-  /** Day index of the last collected payday, so a payday can only be collected once. */
   lastPaydayDay: number | null;
   ledger: LedgerEntry[];
   history: Snapshot[];
 }
+
+const WALLETS: readonly Wallet[] = ["bank", "savings", "investing"];
 
 function emptyFunds(): FundAmounts {
   return { "safe-saver": 0, "dividend-builder": 0, "growth-index": 0 };
@@ -72,40 +71,29 @@ export function sum(amounts: Record<string, number>): number {
   return Object.values(amounts).reduce((total, value) => total + value, 0);
 }
 
+export function isWallet(value: unknown): value is Wallet {
+  return typeof value === "string" && (WALLETS as readonly string[]).includes(value);
+}
+
+/** Allowed transfer routes: everything goes through the bank. */
+export function canTransfer(from: Wallet, to: Wallet): boolean {
+  if (from === to) return false;
+  return from === "bank" || to === "bank";
+}
+
 // ---------- Fixed-point fund units ----------
 
-/** Micro-units bought with `centavos` at `unitPrice` centavos per unit, rounded down. */
 export function unitsFor(centavos: number, unitPrice: number): number {
   return Number((BigInt(centavos) * MICRO_BIG) / BigInt(unitPrice));
 }
 
-/** Value in centavos of `microUnits` at `unitPrice`, rounded to the nearest centavo. */
 export function unitValue(microUnits: number, unitPrice: number): number {
   const product = BigInt(microUnits) * BigInt(unitPrice);
   return Number((product + MICRO_BIG / 2n) / MICRO_BIG);
 }
 
-// ---------- Payday split ----------
+// ---------- Allocation (Buying Power budget) ----------
 
-export function clampSavingsPct(pct: number): number {
-  if (!Number.isFinite(pct)) return DEFAULT_SAVINGS_PCT;
-  return Math.min(100, Math.max(0, Math.round(pct)));
-}
-
-/** Splits a payday into its savings and investing parts. Investing takes the rounding remainder. */
-export function splitPayday(amount: number, savingsPct: number): { savings: number; investing: number } {
-  const savings = Math.floor((amount * savingsPct) / 100);
-  return { savings, investing: amount - savings };
-}
-
-/** The part of each payday that goes to investing cash. */
-export function investingShare(state: Pick<SimState, "paydayAmount" | "savingsPct">): number {
-  return splitPayday(state.paydayAmount, state.savingsPct).investing;
-}
-
-// ---------- Allocation ----------
-
-/** Splits a centavo amount by percentages. The last fund takes the rounding remainder, so the parts add up to `deposit`. */
 export function splitDeposit(deposit: number, percentages: FundPercentages): FundAmounts {
   const safe = Math.floor((deposit * percentages["safe-saver"]) / 100);
   const dividend = Math.floor((deposit * percentages["dividend-builder"]) / 100);
@@ -125,20 +113,17 @@ export function presetForAllocation(allocation: FundAmounts, budget: number): Pr
   );
 }
 
-/** The most `id` can take without the split going over the budget. */
 export function fundCap(allocation: FundAmounts, id: FundId, budget: number): number {
   const others = FUND_IDS.reduce((total, other) => (other === id ? total : total + allocation[other]), 0);
   return Math.max(0, budget - others);
 }
 
-/** Sets one fund's amount without touching the others, clamped to 0 through the remaining budget. */
 export function setFundAmount(allocation: FundAmounts, id: FundId, amount: number, budget: number): FundAmounts {
   const wanted = Number.isFinite(amount) ? Math.round(amount) : 0;
   const clamped = Math.min(fundCap(allocation, id, budget), Math.max(0, wanted));
   return { ...allocation, [id]: clamped };
 }
 
-/** Shrinks the split proportionally when it no longer fits in the budget. The last funded bucket takes the remainder. */
 export function rescaleAllocation(allocation: FundAmounts, budget: number): FundAmounts {
   const total = sum(allocation);
   if (total <= budget) return allocation;
@@ -165,14 +150,12 @@ export function clampPayday(amount: number): number {
 
 const MONTHLY_DENOMINATOR = 12n * 10_000n * 10_000n;
 
-/** One month of interest after the final tax, rounded down to the centavo. */
 export function monthlyInterest(balance: number, tier: SavingsTier): number {
   if (balance <= 0) return 0;
   const net = BigInt(balance) * BigInt(SAVINGS_TIERS[tier].rateBps) * BigInt(10_000 - FINAL_TAX_BPS);
   return Number(net / MONTHLY_DENOMINATOR);
 }
 
-/** Day indexes of every first-of-month after `fromDay`, up to and including `toDay`. */
 export function monthStartsBetween(fromDay: number, toDay: number, start: string = START_DATE): number[] {
   const days: number[] = [];
   let date = firstOfNextMonth(dateForDay(fromDay, start));
@@ -185,7 +168,6 @@ export function monthStartsBetween(fromDay: number, toDay: number, start: string
   return days;
 }
 
-/** Credits interest on the first of each month passed between `state.day` and `toDay`, then moves to `toDay`. */
 function advanceTo(state: SimState, toDay: number): SimState {
   let savingsBalance = state.savingsBalance;
   const ledger = [...state.ledger];
@@ -198,17 +180,17 @@ function advanceTo(state: SimState, toDay: number): SimState {
   return { ...state, day: toDay, savingsBalance, ledger };
 }
 
-/** Signed savings flows from paydays and transfers, without interest. */
+/** Signed savings flows from transfers into/out of savings (no interest). */
 function savingsFlows(ledger: readonly LedgerEntry[]): { day: number; amount: number }[] {
   const flows: { day: number; amount: number }[] = [];
   for (const entry of ledger) {
-    if (entry.kind === "payday" && entry.savings > 0) flows.push({ day: entry.day, amount: entry.savings });
-    if (entry.kind === "transfer") flows.push({ day: entry.day, amount: entry.to === "savings" ? entry.amount : -entry.amount });
+    if (entry.kind !== "transfer") continue;
+    if (entry.to === "savings") flows.push({ day: entry.day, amount: entry.amount });
+    if (entry.from === "savings") flows.push({ day: entry.day, amount: -entry.amount });
   }
   return flows;
 }
 
-/** What the savings wallet would hold today if every peso had stayed in `tier` the whole run. */
 export function savingsUnder(state: SimState, tier: SavingsTier): number {
   const flows = savingsFlows(state.ledger);
   let balance = 0;
@@ -227,7 +209,6 @@ export function savingsUnder(state: SimState, tier: SavingsTier): number {
   return balance;
 }
 
-/** How much more a HYSA would have earned than a traditional bank on the same savings. */
 export function savingsDelta(state: SimState): number {
   return savingsUnder(state, "hysa") - savingsUnder(state, "traditional");
 }
@@ -245,21 +226,20 @@ export function initState(
   preset: PresetId = DEFAULT_PRESET,
   paydayAmount: number = DEFAULT_PAYDAY,
   mode: Mode = "realistic",
-  savingsPct: number = DEFAULT_SAVINGS_PCT,
   savingsTier: SavingsTier = DEFAULT_SAVINGS_TIER,
 ): SimState {
   const payday = clampPayday(paydayAmount);
-  const pct = clampSavingsPct(savingsPct);
   return snapshot({
-    version: 3,
+    version: 4,
     mode,
     day: 0,
     startDate: START_DATE,
     paydayAmount: payday,
-    savingsPct: pct,
     savingsTier,
-    autoInvest: true,
-    allocation: presetAllocation(preset, splitPayday(payday, pct).investing),
+    autoInvest: false,
+    // Preset is remembered for the Allocation panel once Buying Power is funded.
+    allocation: presetAllocation(preset, 0),
+    bankBalance: 0,
     savingsBalance: 0,
     investingCash: 0,
     fundUnits: emptyFunds(),
@@ -279,15 +259,7 @@ export function setMode(state: SimState, mode: Mode): SimState {
 }
 
 export function setPaydayAmount(state: SimState, amount: number): SimState {
-  const paydayAmount = clampPayday(amount);
-  const budget = splitPayday(paydayAmount, state.savingsPct).investing;
-  return { ...state, paydayAmount, allocation: rescaleAllocation(state.allocation, budget) };
-}
-
-export function setSavingsPct(state: SimState, pct: number): SimState {
-  const savingsPct = clampSavingsPct(pct);
-  const budget = splitPayday(state.paydayAmount, savingsPct).investing;
-  return { ...state, savingsPct, allocation: rescaleAllocation(state.allocation, budget) };
+  return { ...state, paydayAmount: clampPayday(amount) };
 }
 
 export function setSavingsTier(state: SimState, tier: SavingsTier): SimState {
@@ -299,35 +271,52 @@ export function setAutoInvest(state: SimState, autoInvest: boolean): SimState {
 }
 
 export function setAllocation(state: SimState, id: FundId, amount: number): SimState {
-  return { ...state, allocation: setFundAmount(state.allocation, id, amount, investingShare(state)) };
+  return { ...state, allocation: setFundAmount(state.allocation, id, amount, state.investingCash) };
 }
 
 export function applyPreset(state: SimState, preset: PresetId): SimState {
-  return { ...state, allocation: presetAllocation(preset, investingShare(state)) };
+  return { ...state, allocation: presetAllocation(preset, state.investingCash) };
 }
 
-/** Routes the payday into savings and investing cash, then auto-invests the allocated amounts at today's price. */
+/** Spends Buying Power into funds per allocation, capped by available investingCash. */
+function autoInvestFromCash(state: SimState, day: number, investingCash: number, fundUnits: FundAmounts, ledger: LedgerEntry[]): {
+  investingCash: number;
+  fundUnits: FundAmounts;
+  ledger: LedgerEntry[];
+} {
+  let cash = investingCash;
+  const units = { ...fundUnits };
+  const nextLedger = [...ledger];
+  const plan = rescaleAllocation(state.allocation, cash);
+  for (const id of FUND_IDS) {
+    const amount = plan[id];
+    if (amount <= 0 || amount > cash) continue;
+    const bought = unitsFor(amount, priceOn(id, day));
+    if (bought <= 0) continue;
+    units[id] += bought;
+    cash -= amount;
+    nextLedger.push({ kind: "fund", day, id, amount, units: bought });
+  }
+  return { investingCash: cash, fundUnits: units, ledger: nextLedger };
+}
+
+/** Payday lands 100% in the bank. Optional auto-invest then spends existing Buying Power only. */
 function deposit(state: SimState): SimState {
   const day = state.day;
-  const { savings, investing } = splitPayday(state.paydayAmount, state.savingsPct);
-  const ledger: LedgerEntry[] = [...state.ledger, { kind: "payday", day, amount: state.paydayAmount, savings, investing }];
-  let investingCash = state.investingCash + investing;
-  const fundUnits = { ...state.fundUnits };
+  let ledger: LedgerEntry[] = [...state.ledger, { kind: "payday", day, amount: state.paydayAmount }];
+  let investingCash = state.investingCash;
+  let fundUnits = { ...state.fundUnits };
 
-  if (state.autoInvest) {
-    for (const id of FUND_IDS) {
-      const amount = state.allocation[id];
-      if (amount <= 0) continue;
-      const units = unitsFor(amount, priceOn(id, day));
-      fundUnits[id] += units;
-      investingCash -= amount;
-      ledger.push({ kind: "fund", day, id, amount, units });
-    }
+  if (state.autoInvest && investingCash > 0 && sum(state.allocation) > 0) {
+    const result = autoInvestFromCash(state, day, investingCash, fundUnits, ledger);
+    investingCash = result.investingCash;
+    fundUnits = result.fundUnits;
+    ledger = result.ledger;
   }
 
   return snapshot({
     ...state,
-    savingsBalance: state.savingsBalance + savings,
+    bankBalance: state.bankBalance + state.paydayAmount,
     investingCash,
     fundUnits,
     ledger,
@@ -347,7 +336,6 @@ export function collectPayday(state: SimState): SimState {
   return canCollectPayday(state) ? deposit(state) : state;
 }
 
-/** Moving on is blocked until today's payday is collected, so a payday is never skipped by accident. */
 export function canAdvance(state: SimState): boolean {
   return state.mode === "realistic" && !hasUncollectedPayday(state);
 }
@@ -365,7 +353,6 @@ export function skipToPayday(state: SimState): SimState {
   return snapshot(advanceTo(state, daysBetween(state.startDate, nextPaydayDate(state))));
 }
 
-/** Quick mode: jump to the first of next month, credit that month's interest, and deposit one payday. */
 export function quickPayday(state: SimState): SimState {
   if (state.mode !== "quick") return state;
   const day = daysBetween(state.startDate, firstOfNextMonth(currentDate(state)));
@@ -375,27 +362,38 @@ export function quickPayday(state: SimState): SimState {
 // ---------- Transfers ----------
 
 export function walletBalance(state: SimState, wallet: Wallet): number {
-  return wallet === "savings" ? state.savingsBalance : state.investingCash;
+  if (wallet === "bank") return state.bankBalance;
+  if (wallet === "savings") return state.savingsBalance;
+  return state.investingCash;
 }
 
-/** Why a transfer into `to` is not allowed, or `null` when it is. */
-export function transferError(state: SimState, to: Wallet, amount: number): string | null {
+function applyWalletDelta(state: SimState, wallet: Wallet, delta: number): Pick<SimState, "bankBalance" | "savingsBalance" | "investingCash"> {
+  if (wallet === "bank") return { bankBalance: state.bankBalance + delta, savingsBalance: state.savingsBalance, investingCash: state.investingCash };
+  if (wallet === "savings") return { bankBalance: state.bankBalance, savingsBalance: state.savingsBalance + delta, investingCash: state.investingCash };
+  return { bankBalance: state.bankBalance, savingsBalance: state.savingsBalance, investingCash: state.investingCash + delta };
+}
+
+export function transferError(state: SimState, from: Wallet, to: Wallet, amount: number): string | null {
+  if (!isWallet(from) || !isWallet(to)) return "Unknown wallet.";
+  if (!canTransfer(from, to)) return "Move money through your bank account.";
   if (!Number.isSafeInteger(amount) || amount < 1) return "Enter an amount of at least ₱0.01.";
-  const from: Wallet = to === "savings" ? "investing" : "savings";
   if (amount > walletBalance(state, from)) {
-    return from === "savings" ? "Not enough in savings." : "Not enough investing cash.";
+    if (from === "bank") return "Not enough in your bank account.";
+    if (from === "savings") return "Not enough in savings.";
+    return "Not enough investing cash.";
   }
   return null;
 }
 
-export function transfer(state: SimState, to: Wallet, amount: number): SimState {
-  if (transferError(state, to, amount) !== null) return state;
-  const sign = to === "savings" ? 1 : -1;
+export function transfer(state: SimState, from: Wallet, to: Wallet, amount: number): SimState {
+  if (transferError(state, from, to, amount) !== null) return state;
+  const afterDebit = { ...state, ...applyWalletDelta(state, from, -amount) };
+  const wallets = applyWalletDelta(afterDebit, to, amount);
   return snapshot({
     ...state,
-    savingsBalance: state.savingsBalance + sign * amount,
-    investingCash: state.investingCash - sign * amount,
-    ledger: [...state.ledger, { kind: "transfer", day: state.day, to, amount }],
+    ...wallets,
+    allocation: rescaleAllocation(state.allocation, wallets.investingCash),
+    ledger: [...state.ledger, { kind: "transfer", day: state.day, from, to, amount }],
   });
 }
 
@@ -407,13 +405,16 @@ export function isValidShareCount(shares: number): boolean {
   return Number.isSafeInteger(shares) && shares >= 1;
 }
 
-/** Why a trade is not allowed, or `null` when it is. */
 export function tradeError(state: SimState, ticker: string, shares: number, side: TradeSide): string | null {
   if (!isTicker(ticker)) return "Unknown stock.";
   if (!isValidShareCount(shares)) return "Enter a whole number of shares, starting at 1.";
   const total = shares * priceOn(ticker, state.day);
   if (!Number.isSafeInteger(total)) return "That order is too large.";
-  if (side === "buy" && total > state.investingCash) return "Not enough investing cash for this order.";
+  if (side === "buy" && total > state.investingCash) {
+    return state.bankBalance > 0
+      ? "Not enough Buying Power. Transfer from your Bank Account in the Sandbox first."
+      : "Not enough investing cash for this order.";
+  }
   if (side === "sell" && shares > state.stockShares[ticker]) return "You do not own that many shares.";
   return null;
 }
@@ -423,9 +424,11 @@ function trade(state: SimState, ticker: string, shares: number, side: TradeSide)
   const price = priceOn(ticker, state.day);
   const total = shares * price;
   const sign = side === "buy" ? 1 : -1;
+  const investingCash = state.investingCash - sign * total;
   return snapshot({
     ...state,
-    investingCash: state.investingCash - sign * total,
+    investingCash,
+    allocation: rescaleAllocation(state.allocation, investingCash),
     stockShares: { ...state.stockShares, [ticker]: state.stockShares[ticker] + sign * shares },
     ledger: [...state.ledger, { kind: side, day: state.day, ticker, shares, price }],
   });
@@ -441,10 +444,8 @@ export function sell(state: SimState, ticker: string, shares: number): SimState 
 
 // ---------- Fund trading ----------
 
-/** A fund order is a peso amount. Selling can also ask for the whole position. */
 export type FundOrder = number | "all";
 
-/** Micro-units a fund sale would remove, or `null` when the order is not valid. */
 function unitsToSell(state: SimState, id: FundId, order: FundOrder): number | null {
   const held = state.fundUnits[id];
   if (order === "all") return held > 0 ? held : null;
@@ -452,7 +453,6 @@ function unitsToSell(state: SimState, id: FundId, order: FundOrder): number | nu
   return units > 0 && units <= held ? units : null;
 }
 
-/** Why a fund order is not allowed, or `null` when it is. */
 export function fundTradeError(state: SimState, id: string, order: FundOrder, side: TradeSide): string | null {
   if (!isFundId(id)) return "Unknown fund.";
   if (order === "all") {
@@ -461,7 +461,11 @@ export function fundTradeError(state: SimState, id: string, order: FundOrder, si
   }
   if (!Number.isSafeInteger(order) || order < MIN_FUND_ORDER) return "Enter an amount of at least ₱1.00.";
   if (side === "buy") {
-    if (order > state.investingCash) return "Not enough investing cash for this order.";
+    if (order > state.investingCash) {
+      return state.bankBalance > 0
+        ? "Not enough Buying Power. Transfer from your Bank Account in the Sandbox first."
+        : "Not enough investing cash for this order.";
+    }
     return unitsFor(order, priceOn(id, state.day)) > 0 ? null : "That amount is too small for one unit fraction.";
   }
   return unitsToSell(state, id, order) === null ? "You do not hold that much of this fund." : null;
@@ -470,9 +474,11 @@ export function fundTradeError(state: SimState, id: string, order: FundOrder, si
 export function buyFund(state: SimState, id: string, amount: number): SimState {
   if (fundTradeError(state, id, amount, "buy") !== null || !isFundId(id)) return state;
   const units = unitsFor(amount, priceOn(id, state.day));
+  const investingCash = state.investingCash - amount;
   return snapshot({
     ...state,
-    investingCash: state.investingCash - amount,
+    investingCash,
+    allocation: rescaleAllocation(state.allocation, investingCash),
     fundUnits: { ...state.fundUnits, [id]: state.fundUnits[id] + units },
     ledger: [...state.ledger, { kind: "fund", day: state.day, id, amount, units }],
   });
@@ -483,9 +489,10 @@ export function sellFund(state: SimState, id: string, order: FundOrder): SimStat
   const units = unitsToSell(state, id, order);
   if (units === null) return state;
   const amount = unitValue(units, priceOn(id, state.day));
+  const investingCash = state.investingCash + amount;
   return snapshot({
     ...state,
-    investingCash: state.investingCash + amount,
+    investingCash,
     fundUnits: { ...state.fundUnits, [id]: state.fundUnits[id] - units },
     ledger: [...state.ledger, { kind: "fund-sell", day: state.day, id, amount, units }],
   });
@@ -509,7 +516,6 @@ export function fundsTotal(state: SimState): number {
   return FUND_IDS.reduce((total, id) => total + fundValue(state, id), 0);
 }
 
-/** Stocks and REITs together. */
 export function stocksTotal(state: SimState): number {
   return TICKERS.reduce((total, ticker) => total + stockValue(state, ticker), 0);
 }
@@ -519,7 +525,7 @@ export function invested(state: SimState): number {
 }
 
 export function netWorth(state: SimState): number {
-  return state.savingsBalance + state.investingCash + invested(state);
+  return state.bankBalance + state.savingsBalance + state.investingCash + invested(state);
 }
 
 export function deposited(state: SimState): number {
@@ -540,7 +546,6 @@ export interface Holding {
   id: FundId | Ticker;
   kind: HoldingKind;
   name: string;
-  /** Micro-units for funds, shares for stocks and REITs. */
   quantity: number;
   value: number;
   cost: number;
@@ -552,7 +557,6 @@ function proportionalCost(cost: number, removed: number, held: number): number {
   return Number((BigInt(cost) * BigInt(removed) + BigInt(held) / 2n) / BigInt(held));
 }
 
-/** Cost basis per holding. Sales reduce the cost at the average price paid. */
 export function costBasis(ledger: readonly LedgerEntry[]): Record<FundId | Ticker, number> {
   const cost = { ...emptyFunds(), ...emptyShares() } as Record<FundId | Ticker, number>;
   const shares = emptyShares();
@@ -604,6 +608,7 @@ export interface Recap {
   date: string;
   paydays: number;
   deposited: number;
+  bankBalance: number;
   savingsBalance: number;
   investingCash: number;
   invested: number;
@@ -611,7 +616,6 @@ export interface Recap {
   gain: number;
   gainPct: number;
   savingsTier: SavingsTier;
-  /** HYSA balance minus traditional bank balance for the same savings. */
   savingsDelta: number;
   best: { id: FundId | Ticker; name: string; gainPct: number } | null;
 }
@@ -631,6 +635,7 @@ export function buildRecap(state: SimState): Recap {
     date: currentDate(state),
     paydays: paydaysCollected(state),
     deposited: total,
+    bankBalance: state.bankBalance,
     savingsBalance: state.savingsBalance,
     investingCash: state.investingCash,
     invested: invested(state),
@@ -645,6 +650,7 @@ export function buildRecap(state: SimState): Recap {
 
 export interface ValuePoint {
   day: number;
+  bank: number;
   savings: number;
   investingCash: number;
   deposited: number;
@@ -656,11 +662,29 @@ export interface ValuePoint {
   "growth-index": number;
 }
 
-/** Rebuilds daily values by replaying the ledger, so daily history never has to be stored. */
+function applyTransferBalances(
+  bank: number,
+  savings: number,
+  cash: number,
+  from: Wallet,
+  to: Wallet,
+  amount: number,
+): { bank: number; savings: number; cash: number } {
+  const next = { bank, savings, cash };
+  if (from === "bank") next.bank -= amount;
+  if (from === "savings") next.savings -= amount;
+  if (from === "investing") next.cash -= amount;
+  if (to === "bank") next.bank += amount;
+  if (to === "savings") next.savings += amount;
+  if (to === "investing") next.cash += amount;
+  return next;
+}
+
 export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): ValuePoint[] {
   const points: ValuePoint[] = [];
   const units = emptyFunds();
   const shares = emptyShares();
+  let bank = 0;
   let savings = 0;
   let cash = 0;
   let paid = 0;
@@ -672,17 +696,17 @@ export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): Va
       const entry = ledger[cursor] as LedgerEntry;
       switch (entry.kind) {
         case "payday":
-          savings += entry.savings;
-          cash += entry.investing;
+          bank += entry.amount;
           paid += entry.amount;
           break;
         case "interest":
           savings += entry.amount;
           break;
         case "transfer": {
-          const sign = entry.to === "savings" ? 1 : -1;
-          savings += sign * entry.amount;
-          cash -= sign * entry.amount;
+          const next = applyTransferBalances(bank, savings, cash, entry.from, entry.to, entry.amount);
+          bank = next.bank;
+          savings = next.savings;
+          cash = next.cash;
           break;
         }
         case "fund":
@@ -711,6 +735,7 @@ export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): Va
     const investedValue = safe + dividend + growth + stocks;
     points.push({
       day,
+      bank,
       savings,
       investingCash: cash,
       deposited: paid,
@@ -719,7 +744,7 @@ export function valueSeries(state: SimState, fromDay = 0, toDay = state.day): Va
       "safe-saver": safe,
       "dividend-builder": dividend,
       "growth-index": growth,
-      total: savings + cash + investedValue,
+      total: bank + savings + cash + investedValue,
     });
   }
   return points;
@@ -751,16 +776,17 @@ function isLedgerEntry(value: unknown): value is LedgerEntry {
   if (!isRecord(value) || !isCount(value.day)) return false;
   switch (value.kind) {
     case "payday":
-      return (
-        isCount(value.amount) &&
-        isCount(value.savings) &&
-        isCount(value.investing) &&
-        (value.savings as number) + (value.investing as number) === value.amount
-      );
+      return isCount(value.amount);
     case "interest":
       return isCount(value.amount);
     case "transfer":
-      return (value.to === "savings" || value.to === "investing") && isCount(value.amount) && (value.amount as number) >= 1;
+      return (
+        isWallet(value.from) &&
+        isWallet(value.to) &&
+        canTransfer(value.from, value.to) &&
+        isCount(value.amount) &&
+        (value.amount as number) >= 1
+      );
     case "fund":
     case "fund-sell":
       return isFundId(value.id) && isCount(value.amount) && isCount(value.units);
@@ -780,20 +806,19 @@ export function isSimState(value: unknown): value is SimState {
   if (!isRecord(value)) return false;
   const paydayOk =
     isCount(value.paydayAmount) && (value.paydayAmount as number) >= MIN_PAYDAY && (value.paydayAmount as number) <= MAX_PAYDAY;
-  const pctOk = Number.isInteger(value.savingsPct) && (value.savingsPct as number) >= 0 && (value.savingsPct as number) <= 100;
   return (
-    value.version === 3 &&
+    value.version === 4 &&
     (value.mode === "realistic" || value.mode === "quick") &&
     isCount(value.day) &&
     value.startDate === START_DATE &&
     paydayOk &&
-    pctOk &&
     isSavingsTier(value.savingsTier) &&
     typeof value.autoInvest === "boolean" &&
     isFundAmounts(value.allocation) &&
-    sum(value.allocation) <= splitPayday(value.paydayAmount as number, value.savingsPct as number).investing &&
+    isCount(value.bankBalance) &&
     isCount(value.savingsBalance) &&
     isCount(value.investingCash) &&
+    sum(value.allocation) <= (value.investingCash as number) &&
     isFundAmounts(value.fundUnits) &&
     isShareCounts(value.stockShares) &&
     (value.lastPaydayDay === null || (isCount(value.lastPaydayDay) && value.lastPaydayDay <= (value.day as number))) &&

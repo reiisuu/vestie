@@ -106,15 +106,15 @@ export default function Market() {
         <p className="label-pill">Practice Market</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">The Enbi Market</h1>
         <p className="mt-2 max-w-2xl text-ink-muted">
-          Made-up Philippine stocks and REITs plus three funds, all with simulated prices. Spend the investing cash from
-          your Sandbox paydays on whole shares or any peso amount of a fund. Prices shown are as of{" "}
-          {formatLongDate(currentDate(state))}.
+          Made-up Philippine stocks and REITs plus three funds, all with simulated prices. Spend Brokerage Buying Power
+          on whole shares or any peso amount of a fund. Transfer cash from your Bank Account in the Live Sandbox first.
+          Prices shown are as of {formatLongDate(currentDate(state))}.
         </p>
         <p className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium">
           Buying Power:
           <span className="min-w-24 text-right tabular-nums text-brand-ink">{formatPeso(state.investingCash)}</span>
           <Link to="/simulate" className="text-xs text-ink-muted underline underline-offset-2 hover:text-ink">
-            Add from Savings
+            Transfer from Bank
           </Link>
         </p>
       </header>

@@ -5,16 +5,22 @@ import { FUNDS } from "../data/funds.ts";
 import { dateForDay, formatShortDate } from "../lib/calendar.ts";
 import { formatCount, formatPeso } from "../lib/format.ts";
 import { instrumentPath } from "../lib/instruments.ts";
-import type { LedgerEntry, SimState } from "../lib/simulate.ts";
+import type { LedgerEntry, SimState, Wallet } from "../lib/simulate.ts";
 
 const LIMIT = 10;
+
+const WALLET_LABEL: Record<Wallet, string> = {
+  bank: "Bank",
+  savings: "Savings",
+  investing: "Brokerage",
+};
 
 function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amount: string; tone: string } {
   switch (entry.kind) {
     case "payday":
       return {
         icon: HandCoins,
-        text: `Payday: ${formatPeso(entry.savings)} to savings, ${formatPeso(entry.investing)} to investing`,
+        text: "Payday deposited to Bank Account",
         amount: `+${formatPeso(entry.amount)}`,
         tone: "text-positive",
       };
@@ -23,7 +29,7 @@ function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amou
     case "transfer":
       return {
         icon: ArrowDownUp,
-        text: entry.to === "savings" ? "Moved from Investing Cash to Savings" : "Moved from Savings to Investing Cash",
+        text: `Moved ${WALLET_LABEL[entry.from]} → ${WALLET_LABEL[entry.to]}`,
         amount: formatPeso(entry.amount),
         tone: "",
       };
@@ -76,7 +82,7 @@ export default function ActivityLog({ state }: { state: SimState }) {
         Recent Activity
       </h2>
       {recent.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-muted">Paydays, interest, transfers, and trades will show up here.</p>
+        <p className="mt-3 text-sm text-ink-muted">Paydays, transfers, interest, and trades will show up here.</p>
       ) : (
         <ol className="mt-3 divide-y divide-line text-sm">
           {recent.map((entry, index) => {

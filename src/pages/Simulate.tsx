@@ -1,18 +1,21 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import ActivityLog from "../components/ActivityLog.tsx";
 import AllocationPanel from "../components/AllocationPanel.tsx";
+import BankPanel from "../components/BankPanel.tsx";
 import Holdings from "../components/Holdings.tsx";
 import NewsStrip from "../components/NewsStrip.tsx";
 import PaydayControls from "../components/PaydayControls.tsx";
 import PortfolioChart from "../components/PortfolioChart.tsx";
+import ProjectionsPanel from "../components/ProjectionsPanel.tsx";
 import RecapCard from "../components/RecapCard.tsx";
-import SavingsPanel from "../components/SavingsPanel.tsx";
 import SummaryCards from "../components/SummaryCards.tsx";
 import { isPresetId, PRESETS } from "../data/funds.ts";
 import { useSimulation } from "../hooks/useSimulation.ts";
-import { buildRecap, investingShare, presetForAllocation } from "../lib/simulate.ts";
+import { buildRecap, presetForAllocation } from "../lib/simulate.ts";
+
+type Tab = "sandbox" | "projections";
 
 export default function Simulate() {
   const sim = useSimulation();
@@ -22,7 +25,8 @@ export default function Simulate() {
   const requested = isPresetId(presetParam) ? presetParam : null;
   const isFresh = state.ledger.length === 0 && state.day === 0;
   const pendingPreset = requested && !isFresh ? requested : null;
-  const budget = investingShare(state);
+  const tabParam = searchParams.get("tab");
+  const [tab, setTab] = useState<Tab>(tabParam === "projections" ? "projections" : "sandbox");
 
   useEffect(() => {
     if (presetParam === null) return;
@@ -48,9 +52,21 @@ export default function Simulate() {
     );
   }
 
+  function selectTab(next: Tab) {
+    setTab(next);
+    setSearchParams(
+      (params) => {
+        if (next === "projections") params.set("tab", "projections");
+        else params.delete("tab");
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
   function handleReset() {
-    if (isFresh || window.confirm("Start over? This clears your simulated days, savings, and trades on this device.")) {
-      sim.reset(presetForAllocation(state.allocation, budget) ?? undefined);
+    if (isFresh || window.confirm("Start over? This clears your simulated days, wallets, and trades on this device.")) {
+      sim.reset(presetForAllocation(state.allocation, state.investingCash) ?? undefined);
     }
   }
 
@@ -62,9 +78,8 @@ export default function Simulate() {
           <p className="label-pill">Payday Sandbox</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Grow Every Payday</h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
-            Split each virtual payday between a savings wallet and investing cash. Compare a high-yield savings account
-            with a traditional bank, and spend your investing cash on funds, stocks, and REITs in the Market. Returns are
-            illustrative, not historical, and every headline is simulated.
+            Paydays land in your Bank Account. Move money into Savings or Brokerage Buying Power, then invest in the
+            Market. Use Projections for what-if forecasts — they never change your live wallets.
           </p>
         </div>
         <button type="button" onClick={handleReset} className="btn-secondary self-start text-sm sm:self-auto">
@@ -73,7 +88,35 @@ export default function Simulate() {
         </button>
       </header>
 
-      {pendingPreset && (
+      <div
+        role="tablist"
+        aria-label="Sandbox Views"
+        className="sticky top-16 z-10 mt-6 -mx-4 flex gap-1 border-b border-line bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-2"
+      >
+        {(
+          [
+            { id: "sandbox" as const, label: "Live Sandbox" },
+            { id: "projections" as const, label: "Projections" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`tab-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`panel-${item.id}`}
+            onClick={() => selectTab(item.id)}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              tab === item.id ? "bg-brand-soft text-brand-ink" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {pendingPreset && tab === "sandbox" && (
         <div
           role="alert"
           className="relative mt-6 flex flex-col gap-3 rounded-2xl border border-accent-500 bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -100,51 +143,55 @@ export default function Simulate() {
         </div>
       )}
 
-      <div className="relative mt-6 space-y-6">
-        <section aria-label="Wallets and Balances" className="space-y-4">
-          <SummaryCards state={state} />
-          <SavingsPanel state={state} onTransfer={sim.transfer} />
-        </section>
+      {tab === "sandbox" ? (
+        <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox" className="relative mt-6 space-y-6">
+          <section aria-label="Wallets and Bank Allocation" className="space-y-4">
+            <SummaryCards state={state} />
+            <BankPanel state={state} onTransfer={sim.transfer} onTier={sim.setSavingsTier} />
+          </section>
 
-        <Holdings state={state} />
+          <section aria-label="Payday and Broker Auto-Invest" className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-6">
+              <PaydayControls
+                state={state}
+                onNextDay={sim.nextDay}
+                onSkip={sim.skipToPayday}
+                onCollect={sim.collectPayday}
+                onQuick={sim.quickPayday}
+                onMode={sim.setMode}
+                onPayday={sim.setPaydayAmount}
+              />
+            </div>
+            <div className="lg:col-span-6">
+              <AllocationPanel
+                allocation={state.allocation}
+                budget={state.investingCash}
+                enabled={state.autoInvest}
+                onChange={sim.setFundAmount}
+                onPreset={sim.applyPreset}
+                onAutoInvest={sim.setAutoInvest}
+              />
+            </div>
+          </section>
 
-        <section aria-label="Next Payday" className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-6">
-            <PaydayControls
-              state={state}
-              onNextDay={sim.nextDay}
-              onSkip={sim.skipToPayday}
-              onCollect={sim.collectPayday}
-              onQuick={sim.quickPayday}
-              onMode={sim.setMode}
-              onPayday={sim.setPaydayAmount}
-              onSavingsPct={sim.setSavingsPct}
-              onTier={sim.setSavingsTier}
-              onAutoInvest={sim.setAutoInvest}
-            />
-          </div>
-          <div className="lg:col-span-6">
-            <AllocationPanel
-              allocation={state.allocation}
-              budget={budget}
-              enabled={state.autoInvest}
-              onChange={sim.setFundAmount}
-              onPreset={sim.applyPreset}
-            />
-          </div>
-        </section>
+          <Holdings state={state} />
 
-        <section aria-label="Performance" className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="min-w-0 space-y-6 lg:col-span-8">
-            <PortfolioChart state={state} />
-            <NewsStrip day={state.day} />
-            <ActivityLog state={state} />
-          </div>
-          <div className="lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
-            <RecapCard recap={buildRecap(state)} />
-          </div>
-        </section>
-      </div>
+          <section aria-label="Performance" className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="min-w-0 space-y-6 lg:col-span-8">
+              <PortfolioChart state={state} />
+              <NewsStrip day={state.day} />
+              <ActivityLog state={state} />
+            </div>
+            <div className="lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
+              <RecapCard recap={buildRecap(state)} />
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div id="panel-projections" role="tabpanel" aria-labelledby="tab-projections" className="relative mt-6">
+          <ProjectionsPanel />
+        </div>
+      )}
     </div>
   );
 }

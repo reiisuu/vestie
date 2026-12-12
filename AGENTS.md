@@ -20,7 +20,7 @@ All routes are declared in `src/App.tsx` and lazy-loaded inside `Layout`.
 | `/` | `src/pages/Landing.tsx` | Landing page: investing vs. betting, sourced stats, product preview |
 | `/learn` | `src/pages/Learn.tsx` | Enbi Academy module catalog |
 | `/learn/:moduleId` | `src/pages/ModulePlayer.tsx` | One Academy module: lessons, calculators, quiz |
-| `/simulate` | `src/pages/Simulate.tsx` | Payday Sandbox: wallets, holdings, payday split, performance, recap |
+| `/simulate` | `src/pages/Simulate.tsx` | Live Sandbox + Projections tabs: bank/savings/brokerage wallets, holdings, recap |
 | `/market` | `src/pages/Market.tsx` | Practice Market: stocks, REITs, and funds, with Buying Power |
 | `/market/:ticker` | `src/pages/StockDetail.tsx` | Detail and trade panel for one stock, REIT (uppercase ticker), or fund (lowercase fund id) |
 | `*` | `src/pages/NotFound.tsx` | 404 page |
@@ -37,6 +37,7 @@ All routes are declared in `src/App.tsx` and lazy-loaded inside `Layout`.
 | Savings tiers, final tax rate, rate sources | `src/data/savings.ts` |
 | Macro news events | `src/data/events.ts` |
 | Simulation logic (pure, integer centavos) | `src/lib/simulate.ts` |
+| What-if yearly projections (decoupled from SimState) | `src/lib/projections.ts` |
 | `/market/:ticker` lookup and links (`resolveInstrument`, `instrumentPath`) | `src/lib/instruments.ts` |
 | Shared simulation store used by `/simulate` and `/market` | `src/hooks/useSimulation.ts` |
 | `localStorage` access and keys (`enbi:*`) | `src/lib/storage.ts` |
@@ -45,24 +46,28 @@ All routes are declared in `src/App.tsx` and lazy-loaded inside `Layout`.
 
 ## State model
 
-One `SimState` (version 3, saved under `enbi:sim:v3`) backs both the
+One `SimState` (version 4, saved under `enbi:sim:v4`) backs both the
 Sandbox and the Market through `useSimulation`. Money is integer centavos;
 fund holdings are integer micro-units.
 
+- `bankBalance`: payroll / checking. Every payday credits 100% here.
 - `savingsBalance`: protected savings. On the 1st of each month it earns
   one month of interest at the active `savingsTier` rate
   (`traditional` 0.25% or `hysa` 4.0% a year), after the 20% final
   withholding tax.
-- `investingCash`: Buying Power. Spent on stocks, REITs, and funds in
-  `/market`, and by auto-invest.
-- Each payday splits by `savingsPct` (savings) and `100 - savingsPct`
-  (investing). With `autoInvest` on, `allocation` (centavos per fund,
-  capped at the investing share) is bought right away.
-- Transfers move money between the two wallets in either direction.
-- `savingsUnder(state, tier)` replays savings flows at one tier, so the
-  HYSA vs. traditional bank delta is derived, not stored.
+- `investingCash`: Brokerage Buying Power. Spent on stocks, REITs, and
+  funds in `/market`, and by optional auto-invest.
+- Transfers only go through the bank: `bank ↔ savings` and
+  `bank ↔ investing`. There is no direct savings↔investing route.
+- With `autoInvest` on, each payday also spends **existing**
+  `investingCash` per `allocation` (never the new bank deposit).
+- `savingsUnder(state, tier)` replays savings inflows (transfers into
+  savings) at one tier, so the HYSA vs. traditional bank delta is
+  derived, not stored.
 - The ledger is the source of truth for charts, cost basis, and the
-  activity log. Net worth is savings + investing cash + holdings.
+  activity log. Net worth is bank + savings + investing cash + holdings.
+- `/simulate` Projections tab uses local React state + `projections.ts`
+  only; switching tabs never mutates `SimState`.
 
 ## Deploy targets
 

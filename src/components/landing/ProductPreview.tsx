@@ -3,17 +3,20 @@ import { Newspaper } from "lucide-react";
 import { EVENTS } from "../../data/events.ts";
 import { formatLongDate } from "../../lib/calendar.ts";
 import { formatPeso, formatSignedPct } from "../../lib/format.ts";
-import { buildRecap, buy, initState, quickPayday, valueSeries, type SimState } from "../../lib/simulate.ts";
+import { buildRecap, buy, initState, quickPayday, transfer, valueSeries, type SimState } from "../../lib/simulate.ts";
 import Sparkline from "../Sparkline.tsx";
 
 const DEMO_MONTHS = 12;
 
 /** A fixed one-year demo run, the same for every visitor. */
 function demoRun(): SimState {
-  let state = initState("diversified", 300_000, "quick", 20);
-  state = { ...state, allocation: { "safe-saver": 80_000, "dividend-builder": 70_000, "growth-index": 70_000 } };
+  let state = initState("diversified", 300_000, "quick");
   for (let month = 1; month <= DEMO_MONTHS; month++) {
     state = quickPayday(state);
+    const toSavings = Math.floor(state.paydayAmount * 0.2);
+    const toInvest = state.paydayAmount - toSavings;
+    state = transfer(state, "bank", "savings", toSavings);
+    state = transfer(state, "bank", "investing", toInvest);
     if (month === 4) state = buy(state, "KAPE", 20);
   }
   return state;

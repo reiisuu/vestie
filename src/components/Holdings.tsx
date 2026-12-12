@@ -14,10 +14,10 @@ export default function Holdings({ state }: { state: SimState }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 id="holdings-heading" className="flex items-center gap-2 text-lg font-semibold">
           <Briefcase className="size-5 text-brand-ink" aria-hidden="true" />
-          Holdings
+          Brokerage Portfolio
         </h2>
         <Link to="/market" className="btn-primary self-start py-2 text-sm sm:self-auto">
-          Trade in the Market
+          Go to Market to Invest
           <span className="min-w-20 rounded-full bg-on-primary/15 px-2 py-0.5 text-center text-xs tabular-nums">
             {formatPeso(state.investingCash)}
           </span>
@@ -26,11 +26,8 @@ export default function Holdings({ state }: { state: SimState }) {
       </div>
       {rows.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-surface-2 p-4 text-sm text-ink-muted">
-          You have no holdings yet. Collect a payday with auto-invest on, or{" "}
-          <Link to="/market" className="font-medium text-brand-ink underline underline-offset-2">
-            spend your investing cash in the Market
-          </Link>{" "}
-          on stocks, REITs, or funds.
+          Your portfolio only changes when you buy stocks, REITs, or funds in the Market using your Brokerage Buying
+          Power. Transfer cash from your Bank Account first if Buying Power is empty.
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto">

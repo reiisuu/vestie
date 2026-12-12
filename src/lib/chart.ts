@@ -20,6 +20,7 @@ export const tooltipStyle = {
 /** Portfolio series colors. The values are theme variables from `index.css`, so they follow dark mode. */
 export const SERIES_COLORS = {
   total: "var(--chart-total)",
+  bank: "var(--chart-bank)",
   savings: "var(--chart-savings)",
   investingCash: "var(--chart-cash)",
   invested: "var(--chart-invested)",

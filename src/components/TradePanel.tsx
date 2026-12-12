@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { FUNDS } from "../data/funds.ts";
 import { formatCount, formatPeso, formatUnits, parsePesoInput } from "../lib/format.ts";
@@ -13,6 +14,22 @@ import {
   type SimState,
   type TradeSide,
 } from "../lib/simulate.ts";
+
+function CashHint({ error, bankBalance }: { error: string | null; bankBalance: number }) {
+  if (error === null) return <>{"\u00a0"}</>;
+  if (error.includes("Transfer from your Bank Account") && bankBalance > 0) {
+    return (
+      <>
+        Not enough Buying Power.{" "}
+        <Link to="/simulate" className="font-medium text-brand-ink underline underline-offset-2">
+          Transfer Bank → Brokerage in the Live Sandbox
+        </Link>{" "}
+        first.
+      </>
+    );
+  }
+  return <>{error}</>;
+}
 
 interface Props {
   state: SimState;
@@ -113,7 +130,7 @@ export default function TradePanel({ state, instrument, initialSide = "buy", onS
           {side === "buy" ? `Buy ${ticker}` : `Sell ${ticker}`}
         </button>
         <p id="trade-help" className="mt-2 min-h-10 text-xs text-ink-muted" role="status">
-          {message || error || "\u00a0"}
+          {message || <CashHint error={error} bankBalance={state.bankBalance} />}
         </p>
         <p className="mt-3 rounded-2xl bg-surface-2 p-3 text-xs text-ink-muted">
           Minimum trade: 1 share (aligned with{" "}
@@ -192,7 +209,7 @@ export default function TradePanel({ state, instrument, initialSide = "buy", onS
           </button>
         )}
         <p id="trade-help" className="mt-2 min-h-10 text-xs text-ink-muted" role="status">
-          {message || (text.trim() === "" ? "\u00a0" : error) || "\u00a0"}
+          {message || (text.trim() === "" ? "\u00a0" : <CashHint error={error} bankBalance={state.bankBalance} />)}
         </p>
         <p className="mt-3 rounded-2xl bg-surface-2 p-3 text-xs text-ink-muted">
           Funds trade by peso amount at the day&apos;s unit price, like a UITF or mutual fund. Minimum order: ₱1.00.

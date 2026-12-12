@@ -29,16 +29,21 @@ describe("shared simulation store", () => {
     reloadSimulation();
   });
 
-  it("spends payday investing cash on Market trades and keeps savings separate", () => {
+  it("moves bank cash to Buying Power for Market trades and keeps savings separate", () => {
     actions.setMode("quick");
-    actions.setSavingsPct(30);
     actions.setAutoInvest(false);
     actions.quickPayday();
     actions.quickPayday();
 
+    const paid = getSimulationState();
+    expect(paid.bankBalance).toBe(2 * 100_000);
+    actions.transfer("bank", "savings", 60_000);
+    actions.transfer("bank", "investing", 140_000);
+
     const funded = getSimulationState();
-    expect(funded.investingCash).toBe(2 * 70_000);
+    expect(funded.investingCash).toBe(140_000);
     const savings = funded.savingsBalance;
+    expect(savings).toBe(60_000);
 
     actions.buy("ANIT", 10);
     actions.buyFund("growth-index", 20_000);
@@ -46,7 +51,9 @@ describe("shared simulation store", () => {
     expect(bought.investingCash).toBe(funded.investingCash - 10 * priceOn("ANIT", bought.day) - 20_000);
     expect(bought.savingsBalance).toBe(savings);
     expect(holdings(bought).map((row) => row.id)).toEqual(["growth-index", "ANIT"]);
-    expect(netWorth(bought)).toBe(bought.savingsBalance + bought.investingCash + invested(bought));
+    expect(netWorth(bought)).toBe(
+      bought.bankBalance + bought.savingsBalance + bought.investingCash + invested(bought),
+    );
 
     actions.sell("ANIT", 4);
     actions.sellFund("growth-index", "all");
@@ -59,7 +66,7 @@ describe("shared simulation store", () => {
   it("saves every change so a reload sees the same state", () => {
     actions.setMode("quick");
     actions.quickPayday();
-    actions.transfer("investing", 5_000);
+    actions.transfer("bank", "investing", 50_000);
     actions.buy("TALA", 1);
     const before = getSimulationState();
 
@@ -72,7 +79,7 @@ describe("shared simulation store", () => {
     const before = getSimulationState();
     actions.buy("KAPE", 1);
     actions.buyFund("safe-saver", 10_000);
-    actions.transfer("investing", 1);
+    actions.transfer("bank", "investing", 1);
     expect(getSimulationState()).toBe(before);
   });
 });

@@ -10,8 +10,9 @@ function recapText(recap: Recap): string {
   return (
     `My Enbi Recap on ${formatLongDate(recap.date)}: ` +
     `${recap.paydays} ${recap.paydays === 1 ? "payday" : "paydays"}, deposited ${formatPeso(recap.deposited)}. ` +
-    `Savings ${formatPeso(recap.savingsBalance)}, investing cash ${formatPeso(recap.investingCash)}, ` +
-    `invested ${formatPeso(recap.invested)}, net worth ${formatPeso(recap.netWorth)} (${formatSignedPct(recap.gainPct)}). ` +
+    `Bank ${formatPeso(recap.bankBalance)}, savings ${formatPeso(recap.savingsBalance)}, ` +
+    `buying power ${formatPeso(recap.investingCash)}, invested ${formatPeso(recap.invested)}, ` +
+    `net worth ${formatPeso(recap.netWorth)} (${formatSignedPct(recap.gainPct)}). ` +
     `A HYSA earned ${formatPeso(recap.savingsDelta)} more than a traditional bank.${best} ` +
     `Turn your bets into assets: ${window.location.origin}/simulate`
   );
@@ -37,13 +38,14 @@ export default function RecapCard({ recap }: { recap: Recap }) {
   }
 
   const headline = [
-    { label: "Savings Balance", value: formatPeso(recap.savingsBalance) },
-    { label: "Investing Cash", value: formatPeso(recap.investingCash) },
-    { label: "Invested Holdings", value: formatPeso(recap.invested) },
-    { label: "Net Worth", value: formatPeso(recap.netWorth) },
+    { label: "Bank Account", value: formatPeso(recap.bankBalance) },
+    { label: "Savings", value: formatPeso(recap.savingsBalance) },
+    { label: "Buying Power", value: formatPeso(recap.investingCash) },
+    { label: "Invested", value: formatPeso(recap.invested) },
   ];
 
   const rows = [
+    { label: "Net Worth", value: formatPeso(recap.netWorth) },
     { label: "HYSA vs. Traditional Bank", value: formatSignedPeso(recap.savingsDelta) },
     { label: "Savings Tier", value: SAVINGS_TIERS[recap.savingsTier].label },
     { label: "Paydays Collected", value: String(recap.paydays) },

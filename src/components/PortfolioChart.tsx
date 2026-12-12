@@ -9,14 +9,16 @@ import RangeTabs, { type Range } from "./RangeTabs.tsx";
 type SeriesKey = Exclude<keyof ValuePoint, "day">;
 
 const SUMMARY_LINES: readonly { key: SeriesKey; label: string }[] = [
+  { key: "bank", label: "Bank" },
   { key: "savings", label: "Savings" },
-  { key: "investingCash", label: "Investing Cash" },
+  { key: "investingCash", label: "Buying Power" },
   { key: "invested", label: "Invested" },
 ];
 
 const SERIES: readonly { key: SeriesKey; label: string }[] = [
+  { key: "bank", label: "Bank" },
   { key: "savings", label: "Savings" },
-  { key: "investingCash", label: "Investing Cash" },
+  { key: "investingCash", label: "Buying Power" },
   { key: "safe-saver", label: "Safe Saver" },
   { key: "dividend-builder", label: "Dividend Builder" },
   { key: "growth-index", label: "Growth Index" },
@@ -26,8 +28,9 @@ const SERIES: readonly { key: SeriesKey; label: string }[] = [
 
 const LABELS: Record<SeriesKey, string> = {
   total: "Net Worth",
+  bank: "Bank",
   savings: "Savings",
-  investingCash: "Investing Cash",
+  investingCash: "Buying Power",
   invested: "Invested",
   deposited: "Deposited",
   stocks: "Stocks and REITs",
@@ -95,12 +98,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
           <legend className="sr-only">Lines to Show</legend>
           {SERIES.map((series) => (
             <label key={series.key} className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
-              <input
-                type="checkbox"
-                checked={!hidden.has(series.key)}
-                onChange={() => toggle(series.key)}
-                className="accent-brand-600"
-              />
+              <input type="checkbox" checked={!hidden.has(series.key)} onChange={() => toggle(series.key)} className="accent-brand-600" />
               <span className="size-2.5 rounded-full" style={{ backgroundColor: SERIES_COLORS[series.key] }} aria-hidden="true" />
               {series.label}
             </label>
@@ -116,9 +114,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
         <div
           className="mt-4 h-72"
           role="img"
-          aria-label={`${view === "combined" ? "Net worth, savings, investing cash, and invested holdings" : "Portfolio parts"} from ${formatShortDate(
-            dateForDay(from),
-          )} to ${formatShortDate(dateForDay(state.day))}`}
+          aria-label={`Net worth from ${formatShortDate(dateForDay(from))} to ${formatShortDate(dateForDay(state.day))}`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

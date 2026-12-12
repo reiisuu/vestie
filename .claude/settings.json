@@ -1,0 +1,8 @@
+{
+  "extraKnownMarketplaces": {
+    "estack": { "source": { "source": "github", "repo": "agustinkiko/estack" } }
+  },
+  "enabledPlugins": {
+    "estack@estack": true
+  }
+}

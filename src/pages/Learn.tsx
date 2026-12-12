@@ -10,21 +10,19 @@ export default function Learn() {
   ).length;
 
   return (
-    <div className="relative mx-auto max-w-6xl px-4 py-12">
+    <div className="relative mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="glow -left-40 -top-24 size-[28rem]" aria-hidden="true" />
       <div className="glow-accent -right-40 top-20 size-96" aria-hidden="true" />
-      <header className="relative max-w-3xl">
-        <p className="label-pill">Enbi Academy</p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Learn Before You Invest</h1>
-        <p className="mt-4 text-lg text-ink-muted">
-          Three short modules take you from betting math to a diversified plan. Each module has bite-size lessons, one
-          hands-on tool, and a three-question quiz. Finish a module to unlock a matching practice run.
-        </p>
-        <p className="mt-4 text-sm font-medium">
-          {completed} of {MODULES.length} modules completed
+      <header className="relative flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Academy</h1>
+          <p className="mt-1 text-sm text-ink-muted">Lessons, tools, and quizzes</p>
+        </div>
+        <p className="text-sm font-semibold tabular-nums">
+          {completed}/{MODULES.length} complete
         </p>
       </header>
-      <div className="relative mt-10">
+      <div className="relative mt-6">
         <ModuleCatalog progress={progress} />
       </div>
     </div>

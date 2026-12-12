@@ -100,21 +100,18 @@ export default function Market() {
   const showSectors = kind === "all" || kind === "stock";
 
   return (
-    <div className="relative mx-auto max-w-6xl px-4 py-10">
+    <div className="relative mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="glow -right-40 -top-20 size-96" aria-hidden="true" />
-      <header className="relative">
-        <p className="label-pill">Practice Market</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">The Enbi Market</h1>
-        <p className="mt-2 max-w-2xl text-ink-muted">
-          Made-up Philippine stocks and REITs plus three funds, all with simulated prices. Spend Brokerage Buying Power
-          on whole shares or any peso amount of a fund. Transfer cash from your Bank Account in the Live Sandbox first.
-          Prices shown are as of {formatLongDate(currentDate(state))}.
-        </p>
-        <p className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium">
-          Buying Power:
+      <header className="relative flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Market</h1>
+          <p className="mt-1 text-sm text-ink-muted">As of {formatLongDate(currentDate(state))}</p>
+        </div>
+        <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium">
+          Buying Power
           <span className="min-w-24 text-right tabular-nums text-brand-ink">{formatPeso(state.investingCash)}</span>
-          <Link to="/simulate" className="text-xs text-ink-muted underline underline-offset-2 hover:text-ink">
-            Transfer from Bank
+          <Link to="/simulate" className="text-xs font-semibold text-brand-ink hover:underline">
+            Transfer
           </Link>
         </p>
       </header>

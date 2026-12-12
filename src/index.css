@@ -50,7 +50,7 @@
   --surface: #ffffff;
   --surface-2: #eef3f0;
   --ink: #0f172a;
-  --ink-muted: #475569;
+  --ink-muted: #334155;
   --line: #dde5e1;
   --primary: #047857;
   --primary-hover: #065f46;
@@ -65,7 +65,7 @@
   --glow-2: rgb(245 158 11 / 0.16);
 
   --chart-grid: #e2e8f0;
-  --chart-axis: #64748b;
+  --chart-axis: #475569;
   --chart-deposited: #64748b;
   --chart-total: #047857;
   --chart-cash: #7c3aed;
@@ -86,7 +86,7 @@
   --surface: #0c1612;
   --surface-2: #132019;
   --ink: #e7f1ec;
-  --ink-muted: #9db1a8;
+  --ink-muted: #c5d4cc;
   --line: #1f3229;
   --primary: #34d399;
   --primary-hover: #6ee7b7;
@@ -101,7 +101,7 @@
   --glow-2: rgb(245 158 11 / 0.14);
 
   --chart-grid: #1f3229;
-  --chart-axis: #9db1a8;
+  --chart-axis: #c5d4cc;
   --chart-deposited: #94a3b8;
   --chart-total: #34d399;
   --chart-cash: #a78bfa;

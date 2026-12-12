@@ -70,7 +70,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
     <section aria-labelledby="chart-heading" className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="chart-heading" className="text-lg font-semibold">
-          Net Worth Over Time
+          Performance
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <div role="radiogroup" aria-label="Chart View" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
@@ -108,7 +108,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
 
       {!hasMoney ? (
         <p className="mt-4 flex h-72 items-center justify-center rounded-2xl bg-surface-2 text-center text-sm text-ink-muted">
-          Your chart starts after your first payday.
+          Chart appears after your first payday.
         </p>
       ) : (
         <div

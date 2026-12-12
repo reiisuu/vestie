@@ -46,12 +46,12 @@ export default function RecapCard({ recap }: { recap: Recap }) {
 
   const rows = [
     { label: "Net Worth", value: formatPeso(recap.netWorth) },
-    { label: "HYSA vs. Traditional Bank", value: formatSignedPeso(recap.savingsDelta) },
-    { label: "Savings Tier", value: SAVINGS_TIERS[recap.savingsTier].label },
-    { label: "Paydays Collected", value: String(recap.paydays) },
-    { label: "Total Deposited", value: formatPeso(recap.deposited) },
+    { label: "HYSA Delta", value: formatSignedPeso(recap.savingsDelta) },
+    { label: "Tier", value: SAVINGS_TIERS[recap.savingsTier].shortLabel },
+    { label: "Paydays", value: String(recap.paydays) },
+    { label: "Deposited", value: formatPeso(recap.deposited) },
     { label: "Gain", value: `${formatSignedPeso(recap.gain)} (${formatSignedPct(recap.gainPct)})` },
-    { label: "Best Performer", value: recap.best ? recap.best.name : "None Yet" },
+    { label: "Best", value: recap.best ? recap.best.name : "—" },
   ];
 
   return (
@@ -60,10 +60,10 @@ export default function RecapCard({ recap }: { recap: Recap }) {
       <Sprout className="pointer-events-none absolute -bottom-6 -right-6 size-32 text-brand-ink opacity-[0.07]" aria-hidden="true" />
       <h2 id="recap-heading" className="relative flex items-center gap-2 text-lg font-semibold">
         <Sprout className="size-5 text-brand-ink" aria-hidden="true" />
-        Enbi Recap
+        Recap
       </h2>
       <p className="relative text-xs text-ink-muted">
-        {recap.days} simulated days, as of {formatLongDate(recap.date)}
+        Day {recap.days} · {formatLongDate(recap.date)}
       </p>
       <dl className="relative mt-3 grid grid-cols-2 gap-2">
         {headline.map((item) => (
@@ -75,7 +75,7 @@ export default function RecapCard({ recap }: { recap: Recap }) {
       </dl>
       <dl className="relative mt-3 divide-y divide-line text-sm">
         {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-4 py-2">
+          <div key={row.label} className="flex justify-between gap-4 py-2.5">
             <dt className="text-ink-muted">{row.label}</dt>
             <dd className="text-right font-semibold tabular-nums">{row.value}</dd>
           </div>
@@ -83,10 +83,10 @@ export default function RecapCard({ recap }: { recap: Recap }) {
       </dl>
       <button type="button" onClick={share} disabled={recap.paydays === 0} className="btn-secondary relative mt-4 w-full">
         {status === "copied" ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
-        {status === "copied" ? "Copied to Clipboard" : "Share Recap"}
+        {status === "copied" ? "Copied" : "Share"}
       </button>
-      <p className="relative mt-2 text-xs text-ink-muted" role="status">
-        {status === "failed" ? "Sharing failed. Try again, or copy the numbers above." : "Made with Enbi. Your progress is saved on this device only."}
+      <p className="relative mt-2 min-h-5 text-xs text-ink-muted" role="status">
+        {status === "failed" ? "Share failed." : "\u00a0"}
       </p>
     </section>
   );

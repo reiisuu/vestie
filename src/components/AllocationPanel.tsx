@@ -33,17 +33,10 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
 
   return (
     <section id="allocation" aria-labelledby="allocation-heading" className="card scroll-mt-24 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="allocation-heading" className="text-lg font-semibold">
-            Broker Auto-Invest
-          </h2>
-          <p className="mt-1 min-h-10 text-sm text-ink-muted">
-            {enabled
-              ? "On each payday, buy these funds using your existing Buying Power (never from the Bank Account deposit)."
-              : "Auto-invest is off. Your portfolio only changes when you place orders in the Market."}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="allocation-heading" className="text-lg font-semibold">
+          Auto-Invest
+        </h2>
         <label className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm font-semibold">
           <input
             type="checkbox"
@@ -52,15 +45,13 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
             onChange={(event) => onAutoInvest(event.target.checked)}
             className="size-4 accent-brand-600"
           />
-          Auto-invest
+          {enabled ? "On" : "Off"}
         </label>
       </div>
 
-      <fieldset disabled={!enabled} className={`min-h-[22rem] transition-opacity ${enabled ? "" : "opacity-50"}`}>
+      <fieldset disabled={!enabled} className={`mt-4 min-h-[18rem] transition-opacity ${enabled ? "" : "opacity-50"}`}>
         <legend className="sr-only">Fund Split of Buying Power</legend>
-        <p className="mt-4 text-sm font-medium">
-          Of <span className="tabular-nums">{formatPeso(budget)}</span> Buying Power
-        </p>
+        <p className="text-sm font-medium tabular-nums text-ink-muted">Budget {formatPeso(budget)}</p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Presets">
           {PRESET_IDS.map((preset) => (
             <button
@@ -91,7 +82,7 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
                   <label htmlFor={sliderId} className="flex flex-wrap items-center gap-x-2 font-medium">
                     <span className="size-3 rounded-full" style={{ backgroundColor: `var(--chart-${id})` }} aria-hidden="true" />
                     {fund.name}
-                    <span className="text-xs font-normal text-ink-muted">{fund.analogy}</span>
+                    <span className="text-xs font-normal text-ink-muted">{fund.category}</span>
                   </label>
                   <PesoInput
                     id={`${sliderId}-amount`}
@@ -113,8 +104,8 @@ export default function AllocationPanel({ allocation, budget, enabled, onChange,
                   className="mt-2 w-full accent-brand-600"
                 />
                 <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-ink-muted">
-                  <span>
-                    {pct.toFixed(1)}% of Buying Power. Room left: {formatPeso(Math.max(0, cap - allocation[id]))}.
+                  <span className="tabular-nums">
+                    {pct.toFixed(0)}% · room {formatPeso(Math.max(0, cap - allocation[id]))}
                   </span>
                   <RiskDots risk={fund.risk} />
                 </div>

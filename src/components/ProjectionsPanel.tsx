@@ -73,18 +73,19 @@ export default function ProjectionsPanel() {
   return (
     <section aria-labelledby="projections-heading" className="space-y-6">
       <div className="card p-5">
-        <h2 id="projections-heading" className="flex items-center gap-2 text-lg font-semibold">
-          <Calculator className="size-5 text-brand-ink" aria-hidden="true" />
-          What-If Projections
-        </h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          Forecast yearly growth for a portfolio versus HYSA and a traditional bank. These sliders stay on this tab —
-          they never move money in your Live Sandbox.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="projections-heading" className="flex items-center gap-2 text-lg font-semibold">
+            <Calculator className="size-5 text-brand-ink" aria-hidden="true" />
+            Projections
+          </h2>
+          <p className="text-xs text-ink-muted" title="Does not change Live Sandbox wallets">
+            What-if only · after 20% tax · {formatRate(SAVINGS_TIERS.hysa.rateBps)} HYSA
+          </p>
+        </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <p className="text-sm font-medium">Starting Amount</p>
+            <p className="text-sm font-medium">Starting</p>
             <div className="mt-1">
               <PesoInput
                 id="proj-starting"
@@ -95,7 +96,7 @@ export default function ProjectionsPanel() {
             </div>
           </div>
           <div>
-            <p className="text-sm font-medium">Yearly Payday Contributions</p>
+            <p className="text-sm font-medium">Yearly Paydays</p>
             <div className="mt-1">
               <PesoInput
                 id="proj-yearly"
@@ -107,7 +108,7 @@ export default function ProjectionsPanel() {
           </div>
           <NumberField
             id="proj-split"
-            label="Savings Share of Each Contribution"
+            label="Savings %"
             value={inputs.savingsPct}
             onChange={(savingsPct) => patch({ savingsPct })}
             min={0}
@@ -116,7 +117,7 @@ export default function ProjectionsPanel() {
           />
           <NumberField
             id="proj-return"
-            label="Expected Portfolio Return"
+            label="Portfolio Return"
             value={inputs.portfolioReturnPct}
             onChange={(portfolioReturnPct) => patch({ portfolioReturnPct })}
             min={0}
@@ -133,10 +134,6 @@ export default function ProjectionsPanel() {
             max={40}
             suffix="years"
           />
-          <div className="rounded-2xl bg-surface-2 p-3 text-xs text-ink-muted sm:col-span-2 lg:col-span-1">
-            Savings rates default to {formatRate(SAVINGS_TIERS.hysa.rateBps)} HYSA and{" "}
-            {formatRate(SAVINGS_TIERS.traditional.rateBps)} traditional, both after the 20% final tax.
-          </div>
         </div>
       </div>
 

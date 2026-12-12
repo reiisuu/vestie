@@ -7,7 +7,7 @@ import { formatCount, formatPeso } from "../lib/format.ts";
 import { instrumentPath } from "../lib/instruments.ts";
 import type { LedgerEntry, SimState, Wallet } from "../lib/simulate.ts";
 
-const LIMIT = 10;
+const LIMIT = 5;
 
 const WALLET_LABEL: Record<Wallet, string> = {
   bank: "Bank",
@@ -18,18 +18,13 @@ const WALLET_LABEL: Record<Wallet, string> = {
 function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amount: string; tone: string } {
   switch (entry.kind) {
     case "payday":
-      return {
-        icon: HandCoins,
-        text: "Payday deposited to Bank Account",
-        amount: `+${formatPeso(entry.amount)}`,
-        tone: "text-positive",
-      };
+      return { icon: HandCoins, text: "Payday → Bank", amount: `+${formatPeso(entry.amount)}`, tone: "text-positive" };
     case "interest":
-      return { icon: BadgePercent, text: "Savings interest, after tax", amount: `+${formatPeso(entry.amount)}`, tone: "text-positive" };
+      return { icon: BadgePercent, text: "Interest (after tax)", amount: `+${formatPeso(entry.amount)}`, tone: "text-positive" };
     case "transfer":
       return {
         icon: ArrowDownUp,
-        text: `Moved ${WALLET_LABEL[entry.from]} → ${WALLET_LABEL[entry.to]}`,
+        text: `${WALLET_LABEL[entry.from]} → ${WALLET_LABEL[entry.to]}`,
         amount: formatPeso(entry.amount),
         tone: "",
       };
@@ -60,7 +55,7 @@ function describe(entry: LedgerEntry): { icon: LucideIcon; text: ReactNode; amou
         icon: entry.kind === "buy" ? ShoppingCart : TrendingDown,
         text: (
           <>
-            {entry.kind === "buy" ? "Bought" : "Sold"} {formatCount(entry.shares)} {entry.shares === 1 ? "share" : "shares"} of{" "}
+            {entry.kind === "buy" ? "Bought" : "Sold"} {formatCount(entry.shares)}{" "}
             <Link to={instrumentPath(entry.ticker)} className="font-semibold hover:text-brand-ink">
               {entry.ticker}
             </Link>
@@ -77,21 +72,21 @@ export default function ActivityLog({ state }: { state: SimState }) {
 
   return (
     <section aria-labelledby="activity-heading" className="card p-5">
-      <h2 id="activity-heading" className="flex items-center gap-2 text-lg font-semibold">
-        <History className="size-5 text-brand-ink" aria-hidden="true" />
+      <h2 id="activity-heading" className="flex items-center gap-2 text-base font-semibold">
+        <History className="size-4 text-brand-ink" aria-hidden="true" />
         Recent Activity
       </h2>
       {recent.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-muted">Paydays, transfers, interest, and trades will show up here.</p>
+        <p className="mt-3 text-sm text-ink-muted">No activity yet.</p>
       ) : (
-        <ol className="mt-3 divide-y divide-line text-sm">
+        <ol className="mt-2 divide-y divide-line text-sm">
           {recent.map((entry, index) => {
             const { icon: Icon, text, amount, tone } = describe(entry);
             return (
-              <li key={`${entry.day}-${state.ledger.length - index}`} className="flex items-center gap-3 py-2">
+              <li key={`${entry.day}-${state.ledger.length - index}`} className="flex items-center gap-3 py-2.5">
                 <Icon className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block">{text}</span>
+                  <span className="block truncate">{text}</span>
                   <span className="block text-xs text-ink-muted">{formatShortDate(dateForDay(entry.day, state.startDate))}</span>
                 </span>
                 <span className={`shrink-0 font-semibold tabular-nums ${tone}`}>{amount}</span>

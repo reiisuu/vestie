@@ -33,17 +33,16 @@ export default function ModuleCatalog({ progress }: { progress: AcademyProgress 
             </div>
             <p className="relative mt-5 text-xs font-semibold tracking-wide text-ink-muted">Module {module.number}</p>
             <h2 className="relative mt-1 text-xl font-bold leading-snug">{module.title}</h2>
-            <p className="relative mt-2 flex-1 text-sm text-ink-muted">{module.subtitle}</p>
 
             <ul className="relative mt-4 flex flex-wrap gap-2 text-xs text-ink-muted">
               <li className="label-pill text-ink-muted">{module.level}</li>
               <li className="label-pill text-ink-muted">
                 <Clock className="size-3" aria-hidden="true" />
-                {module.minutes} Minutes
+                {module.minutes} min
               </li>
               <li className="label-pill text-ink-muted">
                 <ListChecks className="size-3" aria-hidden="true" />
-                {total} Lessons and a Quiz
+                {total} lessons
               </li>
             </ul>
 

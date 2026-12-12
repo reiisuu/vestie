@@ -48,9 +48,8 @@ function NewsTimeline({ id, label, day }: { id: InstrumentId; label: string; day
         <Newspaper className="size-5 text-brand-ink" aria-hidden="true" />
         News Timeline
       </h2>
-      <p className="mt-1 text-xs text-ink-muted">Simulated headlines, not real news.</p>
       {news.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-muted">There is no news about {label} yet.</p>
+        <p className="mt-4 text-sm text-ink-muted">No news for {label}.</p>
       ) : (
         <ol className="mt-4 space-y-4 border-l border-line pl-5">
           {news.map(({ event, dayIndex }) => {
@@ -150,7 +149,7 @@ export default function StockDetail() {
   }
 
   return (
-    <div className="relative mx-auto max-w-6xl px-4 py-10">
+    <div className="relative mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="glow -left-40 -top-20 size-96" aria-hidden="true" />
       <Link to="/market" className="btn-ghost relative -ml-3">
         <ArrowLeft className="size-4" aria-hidden="true" />
@@ -223,11 +222,10 @@ export default function StockDetail() {
             }}
           />
           <p className="mt-3 text-xs text-ink-muted">
-            Trades use your investing cash at the simulated close price. Move the calendar forward in the{" "}
+            Uses Buying Power · advance time in the{" "}
             <Link to="/simulate" className="font-medium text-brand-ink underline underline-offset-2">
               Sandbox
-            </Link>{" "}
-            to see prices change.
+            </Link>
           </p>
         </div>
       </div>

@@ -132,18 +132,17 @@ export default function TradePanel({ state, instrument, initialSide = "buy", onS
         <p id="trade-help" className="mt-2 min-h-10 text-xs text-ink-muted" role="status">
           {message || <CashHint error={error} bankBalance={state.bankBalance} />}
         </p>
-        <p className="mt-3 rounded-2xl bg-surface-2 p-3 text-xs text-ink-muted">
-          Minimum trade: 1 share (aligned with{" "}
+        <p className="mt-3 text-xs text-ink-muted">
+          Min 1 share ·{" "}
           <a
             href="https://www.pse.com.ph/pse-new-trading-engine/"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-0.5 font-medium text-brand-ink underline underline-offset-2"
           >
-            PSE&apos;s one-share lot modernization
+            PSE lot rules
             <ExternalLink className="size-3" aria-hidden="true" />
           </a>
-          ).
         </p>
       </>
     );
@@ -211,9 +210,7 @@ export default function TradePanel({ state, instrument, initialSide = "buy", onS
         <p id="trade-help" className="mt-2 min-h-10 text-xs text-ink-muted" role="status">
           {message || (text.trim() === "" ? "\u00a0" : <CashHint error={error} bankBalance={state.bankBalance} />)}
         </p>
-        <p className="mt-3 rounded-2xl bg-surface-2 p-3 text-xs text-ink-muted">
-          Funds trade by peso amount at the day&apos;s unit price, like a UITF or mutual fund. Minimum order: ₱1.00.
-        </p>
+        <p className="mt-3 text-xs text-ink-muted">Funds trade by peso amount · min ₱1.00</p>
       </>
     );
   }

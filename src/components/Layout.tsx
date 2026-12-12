@@ -56,7 +56,7 @@ export default function Layout() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-ink">
             <Sprout className="size-6" aria-hidden="true" />
-            <span className="text-lg">Vestie</span>
+            <span className="text-lg">Enbi</span>
           </NavLink>
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-1 text-sm font-medium">{links}</ul>

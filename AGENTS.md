@@ -1,4 +1,4 @@
-# Vestie
+# Enbi
 
 Philippine-focused investing simulator and financial literacy web app.
 Static React + TypeScript + Vite SPA, hosted on Azure Static Web Apps
@@ -11,19 +11,58 @@ calls. All state lives in the browser (`localStorage`).
 |---|---|
 | `<base branch>` | `main` |
 
+## Routes
+
+All routes are declared in `src/App.tsx` and lazy-loaded inside `Layout`.
+
+| Route | Page | What it is |
+|---|---|---|
+| `/` | `src/pages/Landing.tsx` | Landing page: investing vs. betting, sourced stats, product preview |
+| `/learn` | `src/pages/Learn.tsx` | Enbi Academy module catalog |
+| `/learn/:moduleId` | `src/pages/ModulePlayer.tsx` | One Academy module: lessons, calculators, quiz |
+| `/simulate` | `src/pages/Simulate.tsx` | Payday Sandbox: wallets, holdings, payday split, performance, recap |
+| `/market` | `src/pages/Market.tsx` | Practice Market: stocks, REITs, and funds, with Buying Power |
+| `/market/:ticker` | `src/pages/StockDetail.tsx` | Detail and trade panel for one stock, REIT (uppercase ticker), or fund (lowercase fund id) |
+| `*` | `src/pages/NotFound.tsx` | 404 page |
+
 ## Layout
 
 | Thing | Home |
 |---|---|
-| Routes | `src/App.tsx` (`/`, `/learn`, `/simulate`) |
 | Landing statistics and their sources | `src/data/stats.ts` |
 | Academy modules and resource links | `src/data/modules.ts` |
-| Asset archetypes, presets, deposit amount | `src/data/assets.ts` |
+| Fictional stocks and REITs, sectors | `src/data/stocks.ts` |
+| Real PSE symbols that fictional tickers must never reuse | `src/data/pse-symbols.ts` |
+| Funds and auto-invest presets | `src/data/funds.ts` |
+| Savings tiers, final tax rate, rate sources | `src/data/savings.ts` |
 | Macro news events | `src/data/events.ts` |
 | Simulation logic (pure, integer centavos) | `src/lib/simulate.ts` |
-| `localStorage` access | `src/lib/storage.ts` |
-| Brand theme tokens | `@theme` block in `src/index.css` |
+| `/market/:ticker` lookup and links (`resolveInstrument`, `instrumentPath`) | `src/lib/instruments.ts` |
+| Shared simulation store used by `/simulate` and `/market` | `src/hooks/useSimulation.ts` |
+| `localStorage` access and keys (`enbi:*`) | `src/lib/storage.ts` |
+| Brand theme tokens and chart colors | `@theme` block and `--chart-*` variables in `src/index.css`, `SERIES_COLORS` in `src/lib/chart.ts` |
 | SPA fallback and headers for Azure | `public/staticwebapp.config.json` |
+
+## State model
+
+One `SimState` (version 3, saved under `enbi:sim:v3`) backs both the
+Sandbox and the Market through `useSimulation`. Money is integer centavos;
+fund holdings are integer micro-units.
+
+- `savingsBalance`: protected savings. On the 1st of each month it earns
+  one month of interest at the active `savingsTier` rate
+  (`traditional` 0.25% or `hysa` 4.0% a year), after the 20% final
+  withholding tax.
+- `investingCash`: Buying Power. Spent on stocks, REITs, and funds in
+  `/market`, and by auto-invest.
+- Each payday splits by `savingsPct` (savings) and `100 - savingsPct`
+  (investing). With `autoInvest` on, `allocation` (centavos per fund,
+  capped at the investing share) is bought right away.
+- Transfers move money between the two wallets in either direction.
+- `savingsUnder(state, tier)` replays savings flows at one tier, so the
+  HYSA vs. traditional bank delta is derived, not stored.
+- The ledger is the source of truth for charts, cost basis, and the
+  activity log. Net worth is savings + investing cash + holdings.
 
 ## Deploy targets
 

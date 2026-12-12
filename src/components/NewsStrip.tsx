@@ -3,6 +3,7 @@ import { Newspaper } from "lucide-react";
 import { eventsBetween, eventTags } from "../data/events.ts";
 import { FUNDS } from "../data/funds.ts";
 import { dateForDay, formatShortDate } from "../lib/calendar.ts";
+import { instrumentPath } from "../lib/instruments.ts";
 
 interface Props {
   day: number;
@@ -48,7 +49,7 @@ export default function NewsStrip({ day, windowDays = 120, limit = 6 }: Props) {
                     {tags.tickers.map((ticker) => (
                       <Link
                         key={ticker}
-                        to={`/market/${ticker}`}
+                        to={instrumentPath(ticker)}
                         className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-brand-ink hover:border-brand-500"
                       >
                         {ticker}
@@ -57,7 +58,7 @@ export default function NewsStrip({ day, windowDays = 120, limit = 6 }: Props) {
                     {tags.funds.map((id) => (
                       <Link
                         key={id}
-                        to="/simulate#allocation"
+                        to={instrumentPath(id)}
                         className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted hover:border-brand-500 hover:text-ink"
                       >
                         {FUNDS[id].name}

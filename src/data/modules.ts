@@ -267,7 +267,7 @@ export const MODULES: readonly Module[] = [
         title: "Mixing for a Smoother Ride",
         body: [
           "Combining safe savings, dividend payers, and an index fund smooths out the ride when one of them has a bad month.",
-          "In the Vestie Sandbox, try the Diversified preset and watch how the funds react differently to the same headline.",
+          "In the Enbi Sandbox, try the Diversified preset and watch how the funds react differently to the same headline.",
           "Stay invested for years, not weeks. Diversification works best when you give it time.",
         ],
         keyIdea: "A mix of different investments lowers risk, but it works best over many years.",

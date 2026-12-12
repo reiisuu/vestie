@@ -1,6 +1,6 @@
 /**
  * Snapshot of real stock symbols listed on the Philippine Stock Exchange.
- * Used only to make sure Vestie's fictional tickers never match a real company.
+ * Used only to make sure Enbi's fictional tickers never match a real company.
  *
  * Source: PSE EDGE company directory, https://edge.pse.com.ph/companyDirectory/form.do
  * Captured: December 9, 2026 (all 6 pages, 284 symbols).

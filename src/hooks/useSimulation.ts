@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { FundId, PresetId } from "../data/funds.ts";
+import type { SavingsTier } from "../data/savings.ts";
 import * as sim from "../lib/simulate.ts";
 import { loadSim, saveRecap, saveSim } from "../lib/storage.ts";
 
@@ -28,22 +29,39 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener);
 }
 
-const actions = {
+export const simulationActions = {
   nextDay: () => update(sim.nextDay),
   skipToPayday: () => update(sim.skipToPayday),
   collectPayday: () => update(sim.collectPayday),
   quickPayday: () => update(sim.quickPayday),
   setMode: (mode: sim.Mode) => update((state) => sim.setMode(state, mode)),
   setPaydayAmount: (amount: number) => update((state) => sim.setPaydayAmount(state, amount)),
+  setSavingsPct: (pct: number) => update((state) => sim.setSavingsPct(state, pct)),
+  setSavingsTier: (tier: SavingsTier) => update((state) => sim.setSavingsTier(state, tier)),
+  setAutoInvest: (on: boolean) => update((state) => sim.setAutoInvest(state, on)),
   setFundAmount: (id: FundId, amount: number) => update((state) => sim.setAllocation(state, id, amount)),
   applyPreset: (preset: PresetId) => update((state) => sim.applyPreset(state, preset)),
+  transfer: (to: sim.Wallet, amount: number) => update((state) => sim.transfer(state, to, amount)),
   buy: (ticker: string, shares: number) => update((state) => sim.buy(state, ticker, shares)),
   sell: (ticker: string, shares: number) => update((state) => sim.sell(state, ticker, shares)),
-  reset: (preset?: PresetId) => update((state) => sim.initState(preset, state.paydayAmount, state.mode)),
+  buyFund: (id: string, amount: number) => update((state) => sim.buyFund(state, id, amount)),
+  sellFund: (id: string, order: sim.FundOrder) => update((state) => sim.sellFund(state, id, order)),
+  reset: (preset?: PresetId) =>
+    update((state) => sim.initState(preset, state.paydayAmount, state.mode, state.savingsPct, state.savingsTier)),
 };
+
+/** Reads the shared state outside React. Used by tests. */
+export function getSimulationState(): sim.SimState {
+  return getState();
+}
+
+/** Drops the in-memory copy so the next read loads from storage again. Used by tests. */
+export function reloadSimulation(): void {
+  current = null;
+}
 
 /** One simulation shared by the Sandbox and the Market, saved on this device. */
 export function useSimulation() {
   const state = useSyncExternalStore(subscribe, getState, getState);
-  return { state, ...actions };
+  return { state, ...simulationActions };
 }

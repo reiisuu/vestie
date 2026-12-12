@@ -1,21 +1,40 @@
 import { useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { dateForDay, formatShortDate } from "../lib/calendar.ts";
-import { thin, tooltipStyle } from "../lib/chart.ts";
+import { SERIES_COLORS, thin, tooltipStyle } from "../lib/chart.ts";
 import { formatCompactPeso, formatPeso } from "../lib/format.ts";
 import { valueSeries, type SimState, type ValuePoint } from "../lib/simulate.ts";
 import RangeTabs, { type Range } from "./RangeTabs.tsx";
 
 type SeriesKey = Exclude<keyof ValuePoint, "day">;
 
-const SERIES: readonly { key: SeriesKey; label: string; color: string }[] = [
-  { key: "cash", label: "Cash", color: "var(--chart-cash)" },
-  { key: "safe-saver", label: "Safe Saver", color: "var(--chart-safe-saver)" },
-  { key: "dividend-builder", label: "Dividend Builder", color: "var(--chart-dividend-builder)" },
-  { key: "growth-index", label: "Growth Index", color: "var(--chart-growth-index)" },
-  { key: "stocks", label: "Stocks", color: "var(--chart-stocks)" },
-  { key: "deposited", label: "Deposited", color: "var(--chart-deposited)" },
+const SUMMARY_LINES: readonly { key: SeriesKey; label: string }[] = [
+  { key: "savings", label: "Savings" },
+  { key: "investingCash", label: "Investing Cash" },
+  { key: "invested", label: "Invested" },
 ];
+
+const SERIES: readonly { key: SeriesKey; label: string }[] = [
+  { key: "savings", label: "Savings" },
+  { key: "investingCash", label: "Investing Cash" },
+  { key: "safe-saver", label: "Safe Saver" },
+  { key: "dividend-builder", label: "Dividend Builder" },
+  { key: "growth-index", label: "Growth Index" },
+  { key: "stocks", label: "Stocks and REITs" },
+  { key: "deposited", label: "Deposited" },
+];
+
+const LABELS: Record<SeriesKey, string> = {
+  total: "Net Worth",
+  savings: "Savings",
+  investingCash: "Investing Cash",
+  invested: "Invested",
+  deposited: "Deposited",
+  stocks: "Stocks and REITs",
+  "safe-saver": "Safe Saver",
+  "dividend-builder": "Dividend Builder",
+  "growth-index": "Growth Index",
+};
 
 const RANGES: readonly Range[] = [
   { label: "1M", days: 30 },
@@ -42,13 +61,13 @@ export default function PortfolioChart({ state }: { state: SimState }) {
     });
   }
 
-  const nameOf = (key: string) => SERIES.find((series) => series.key === key)?.label ?? (key === "total" ? "Net Worth" : key);
+  const nameOf = (key: string) => LABELS[key as SeriesKey] ?? key;
 
   return (
     <section aria-labelledby="chart-heading" className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="chart-heading" className="text-lg font-semibold">
-          Portfolio Value
+          Net Worth Over Time
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <div role="radiogroup" aria-label="Chart View" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
@@ -82,7 +101,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
                 onChange={() => toggle(series.key)}
                 className="accent-brand-600"
               />
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: series.color }} aria-hidden="true" />
+              <span className="size-2.5 rounded-full" style={{ backgroundColor: SERIES_COLORS[series.key] }} aria-hidden="true" />
               {series.label}
             </label>
           ))}
@@ -90,14 +109,14 @@ export default function PortfolioChart({ state }: { state: SimState }) {
       )}
 
       {!hasMoney ? (
-        <p className="mt-4 flex h-64 items-center justify-center rounded-2xl bg-surface-2 text-center text-sm text-ink-muted">
+        <p className="mt-4 flex h-72 items-center justify-center rounded-2xl bg-surface-2 text-center text-sm text-ink-muted">
           Your chart starts after your first payday.
         </p>
       ) : (
         <div
           className="mt-4 h-72"
           role="img"
-          aria-label={`${view === "combined" ? "Net worth" : "Portfolio parts"} from ${formatShortDate(
+          aria-label={`${view === "combined" ? "Net worth, savings, investing cash, and invested holdings" : "Portfolio parts"} from ${formatShortDate(
             dateForDay(from),
           )} to ${formatShortDate(dateForDay(state.day))}`}
         >
@@ -127,16 +146,27 @@ export default function PortfolioChart({ state }: { state: SimState }) {
                   <Area
                     type="monotone"
                     dataKey="total"
-                    stroke="var(--chart-total)"
-                    fill="var(--chart-total)"
-                    fillOpacity={0.18}
+                    stroke={SERIES_COLORS.total}
+                    fill={SERIES_COLORS.total}
+                    fillOpacity={0.14}
                     strokeWidth={2}
                     isAnimationActive={false}
                   />
+                  {SUMMARY_LINES.map((series) => (
+                    <Line
+                      key={series.key}
+                      type="monotone"
+                      dataKey={series.key}
+                      stroke={SERIES_COLORS[series.key]}
+                      strokeWidth={1.5}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                  ))}
                   <Line
                     type="stepAfter"
                     dataKey="deposited"
-                    stroke="var(--chart-deposited)"
+                    stroke={SERIES_COLORS.deposited}
                     strokeDasharray="4 4"
                     dot={false}
                     isAnimationActive={false}
@@ -148,7 +178,7 @@ export default function PortfolioChart({ state }: { state: SimState }) {
                     key={series.key}
                     type={series.key === "deposited" ? "stepAfter" : "monotone"}
                     dataKey={series.key}
-                    stroke={series.color}
+                    stroke={SERIES_COLORS[series.key]}
                     strokeWidth={2}
                     strokeDasharray={series.key === "deposited" ? "4 4" : undefined}
                     dot={false}
@@ -161,7 +191,16 @@ export default function PortfolioChart({ state }: { state: SimState }) {
         </div>
       )}
       {view === "combined" && hasMoney && (
-        <p className="mt-2 text-xs text-ink-muted">The solid area is your net worth. The dashed line is what you deposited.</p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+          {[{ key: "total" as const, label: "Net Worth" }, ...SUMMARY_LINES, { key: "deposited" as const, label: "Deposited" }].map(
+            (item) => (
+              <span key={item.key} className="inline-flex items-center gap-1.5">
+                <span className="h-1 w-4 rounded-full" style={{ backgroundColor: SERIES_COLORS[item.key] }} aria-hidden="true" />
+                {item.label}
+              </span>
+            ),
+          )}
+        </div>
       )}
     </section>
   );

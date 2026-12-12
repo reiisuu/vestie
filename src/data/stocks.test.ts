@@ -16,9 +16,19 @@ describe("fictional stocks", () => {
     expect(collisions).toEqual([]);
   });
 
+  it("adds the ANIT and TALA REITs without reusing a real PSE symbol", () => {
+    const real = new Set<string>(PSE_SYMBOLS);
+    for (const ticker of ["ANIT", "TALA"] as const) {
+      expect(TICKERS).toContain(ticker);
+      expect(STOCKS[ticker].sector).toBe("REIT");
+      expect(real.has(ticker)).toBe(false);
+    }
+    expect(TICKERS.filter((ticker) => STOCKS[ticker].sector === "REIT")).toEqual(["ANIT", "TALA"]);
+  });
+
   it("has unique tickers that match their keys", () => {
     expect(new Set(TICKERS).size).toBe(TICKERS.length);
-    expect(TICKERS).toHaveLength(10);
+    expect(TICKERS).toHaveLength(12);
     for (const ticker of TICKERS) expect(STOCKS[ticker].ticker).toBe(ticker);
   });
 

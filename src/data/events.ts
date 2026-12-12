@@ -21,7 +21,7 @@ export const EVENTS: readonly MarketEvent[] = [
     date: "2026-02-19",
     headline: "BSP Trims Its Policy Rate",
     body: "The central bank lowers rates by a quarter point. Property stocks and REITs rise as home loans get cheaper.",
-    effects: { BHAY: 0.04, "dividend-builder": 0.02, BAYN: -0.01 },
+    effects: { BHAY: 0.04, "dividend-builder": 0.02, BAYN: -0.01, ANIT: 0.03, TALA: 0.025 },
   },
   {
     id: "2026-gold-rally",
@@ -84,14 +84,14 @@ export const EVENTS: readonly MarketEvent[] = [
     date: "2027-04-15",
     headline: "BSP Raises Its Policy Rate by 0.25 Points",
     body: "Higher rates make borrowing more expensive. Property stocks and REITs fall, while banks earn more on loans.",
-    effects: { "growth-index": -0.02, "dividend-builder": -0.03, BHAY: -0.05, BAYN: 0.02 },
+    effects: { "growth-index": -0.02, "dividend-builder": -0.03, BHAY: -0.05, BAYN: 0.02, ANIT: -0.04, TALA: -0.03 },
   },
   {
     id: "reit-dividends",
     date: "2027-05-13",
     headline: "REITs Announce Higher Dividends",
     body: "Office and mall occupancy improved, so property trusts pay more cash to their unitholders.",
-    effects: { "dividend-builder": 0.02, BHAY: 0.02 },
+    effects: { "dividend-builder": 0.02, BHAY: 0.02, ANIT: 0.04, TALA: 0.03 },
   },
   {
     id: "global-selloff",
@@ -112,7 +112,7 @@ export const EVENTS: readonly MarketEvent[] = [
     date: "2027-08-05",
     headline: "Inflation Cools Back Into the Target Range",
     body: "Prices rise more slowly. Investors expect rate cuts, which lifts stocks and REITs.",
-    effects: { "growth-index": 0.02, "dividend-builder": 0.015, BHAY: 0.03, SAYA: 0.02 },
+    effects: { "growth-index": 0.02, "dividend-builder": 0.015, BHAY: 0.03, SAYA: 0.02, ANIT: 0.02, TALA: 0.02 },
   },
   {
     id: "typhoon",

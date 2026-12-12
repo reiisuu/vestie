@@ -1,14 +1,14 @@
 /** PSE sector names, used so the fictional market feels like the real board. */
-export const SECTORS = ["Financials", "Industrial", "Holding Firms", "Property", "Services", "Mining and Oil"] as const;
+export const SECTORS = ["Financials", "Industrial", "Holding Firms", "Property", "Services", "Mining and Oil", "REIT"] as const;
 export type Sector = (typeof SECTORS)[number];
 
-export const TICKERS = ["BAYN", "ISLA", "KAPE", "ARAW", "LUZR", "DAGT", "BUKD", "SAYA", "BHAY", "MINA"] as const;
+export const TICKERS = ["BAYN", "ISLA", "KAPE", "ARAW", "LUZR", "DAGT", "BUKD", "SAYA", "BHAY", "MINA", "ANIT", "TALA"] as const;
 export type Ticker = (typeof TICKERS)[number];
 
 export interface Stock {
   ticker: Ticker;
   name: string;
-  /** Every Vestie company is made up. The literal type stops a real company from being added by mistake. */
+  /** Every Enbi company is made up. The literal type stops a real company from being added by mistake. */
   isFictional: true;
   sector: Sector;
   subsector: string;
@@ -209,6 +209,42 @@ export const STOCKS: Record<Ticker, Stock> = {
     dividendYield: 0.01,
     eps: 41,
     color: "#ca8a04",
+  },
+  ANIT: {
+    ticker: "ANIT",
+    name: "Anito Office and Retail REIT, Inc.",
+    isFictional: true,
+    sector: "REIT",
+    subsector: "Office and Retail",
+    description:
+      "Anito REIT owns office towers and neighborhood malls in Metro Manila and Cebu. Like real Philippine REITs, it must pay out most of its rental income as dividends.",
+    founded: 2021,
+    headquarters: "Taguig City",
+    sharesOutstanding: 3_600_000_000,
+    basePrice: 2_840,
+    drift: 0.04,
+    volatility: 0.14,
+    dividendYield: 0.062,
+    eps: 198,
+    color: "#4f46e5",
+  },
+  TALA: {
+    ticker: "TALA",
+    name: "Tala Logistics REIT Corporation",
+    isFictional: true,
+    sector: "REIT",
+    subsector: "Industrial and Logistics",
+    description:
+      "Tala REIT leases warehouses and cold-storage hubs near ports and expressways. Online shopping keeps its spaces full, and tenants sign long contracts.",
+    founded: 2022,
+    headquarters: "Calamba, Laguna",
+    sharesOutstanding: 2_400_000_000,
+    basePrice: 1_520,
+    drift: 0.05,
+    volatility: 0.16,
+    dividendYield: 0.057,
+    eps: 97,
+    color: "#0f766e",
   },
 };
 

@@ -1,10 +1,10 @@
 import { isAcademyProgress, type AcademyProgress } from "./academy.ts";
 import { isSimState, type Recap, type SimState } from "./simulate.ts";
 
-export const SIM_KEY = "vestie:sim:v2";
-export const RECAP_KEY = "vestie:recap:v2";
-export const ACADEMY_KEY = "vestie:academy:v1";
-export const THEME_KEY = "vestie:theme";
+export const SIM_KEY = "enbi:sim:v3";
+export const RECAP_KEY = "enbi:recap:v3";
+export const ACADEMY_KEY = "enbi:academy:v1";
+export const THEME_KEY = "enbi:theme";
 
 export type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type ThemePreference = "system" | "light" | "dark";

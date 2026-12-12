@@ -69,6 +69,8 @@
   --chart-deposited: #64748b;
   --chart-total: #047857;
   --chart-cash: #7c3aed;
+  --chart-savings: #0e7490;
+  --chart-invested: #c2410c;
   --chart-stocks: #db2777;
   --chart-safe-saver: #059669;
   --chart-dividend-builder: #d97706;
@@ -102,6 +104,8 @@
   --chart-deposited: #94a3b8;
   --chart-total: #34d399;
   --chart-cash: #a78bfa;
+  --chart-savings: #22d3ee;
+  --chart-invested: #fb923c;
   --chart-stocks: #f472b6;
   --chart-safe-saver: #34d399;
   --chart-dividend-builder: #fbbf24;

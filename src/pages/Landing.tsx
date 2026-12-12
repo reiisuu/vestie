@@ -47,7 +47,7 @@ export default function Landing() {
         <SectionHeader
           id="stats-heading"
           label="Betting vs. Investing in the Philippines"
-          title="The Numbers Behind Vestie"
+          title="The Numbers Behind Enbi"
           body="Online betting is booming while most investment accounts sit unused. Every figure below links to its official source."
         />
         <div className="relative mt-10">
@@ -60,7 +60,7 @@ export default function Landing() {
           id="features-heading"
           label="Everything in One Place"
           title="Practice, Learn, and Grow"
-          body="Vestie runs in your browser and saves progress on your device only. There is no account and no real money involved."
+          body="Enbi runs in your browser and saves progress on your device only. There is no account and no real money involved."
         />
         <div className="mt-10">
           <BentoGrid />

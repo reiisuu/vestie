@@ -14,7 +14,7 @@ export default function Learn() {
       <div className="glow -left-40 -top-24 size-[28rem]" aria-hidden="true" />
       <div className="glow-accent -right-40 top-20 size-96" aria-hidden="true" />
       <header className="relative max-w-3xl">
-        <p className="label-pill">Vestie Academy</p>
+        <p className="label-pill">Enbi Academy</p>
         <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Learn Before You Invest</h1>
         <p className="mt-4 text-lg text-ink-muted">
           Three short modules take you from betting math to a diversified plan. Each module has bite-size lessons, one

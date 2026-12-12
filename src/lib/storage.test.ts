@@ -6,6 +6,7 @@ import {
   loadAcademy,
   loadSim,
   loadTheme,
+  RECAP_KEY,
   saveAcademy,
   saveSim,
   saveTheme,
@@ -34,11 +35,22 @@ const V1_STATE = JSON.stringify({
 });
 
 describe("simulation storage", () => {
-  it("uses the v2 key", () => {
-    expect(SIM_KEY).toBe("vestie:sim:v2");
+  it("uses the Enbi keys", () => {
+    expect(SIM_KEY).toBe("enbi:sim:v3");
+    expect(RECAP_KEY).toBe("enbi:recap:v3");
+    expect(ACADEMY_KEY).toBe("enbi:academy:v1");
+    expect(THEME_KEY).toBe("enbi:theme");
   });
 
-  it("round-trips a saved v2 state", () => {
+  it("ignores data saved under the old Vestie keys", () => {
+    const state = quickPayday(initState("diversified", 100_000, "quick"));
+    const fallback = initState();
+    const legacy = memoryStore({ "vestie:sim:v2": JSON.stringify(state), "vestie:theme": "dark" });
+    expect(loadSim(fallback, legacy)).toBe(fallback);
+    expect(loadTheme(legacy)).toBe("system");
+  });
+
+  it("round-trips a saved v3 state", () => {
     const store = memoryStore();
     const state = quickPayday(quickPayday(initState("diversified", 100_000, "quick")));
     expect(saveSim(state, store)).toBe(true);
@@ -48,14 +60,20 @@ describe("simulation storage", () => {
   it("ignores v1 data", () => {
     const fallback = initState();
     expect(loadSim(fallback, memoryStore({ [SIM_KEY]: V1_STATE }))).toBe(fallback);
-    expect(loadSim(fallback, memoryStore({ "vestie:sim:v1": V1_STATE }))).toBe(fallback);
+  });
+
+  it("ignores v2 data saved under the v3 key", () => {
+    const fallback = initState();
+    const { investingCash, ...rest } = quickPayday(initState("diversified", 100_000, "quick"));
+    const v2 = { ...rest, version: 2, cash: investingCash };
+    expect(loadSim(fallback, memoryStore({ [SIM_KEY]: JSON.stringify(v2) }))).toBe(fallback);
   });
 
   it("falls back on corrupt JSON, a missing store, or a wrong shape", () => {
     const fallback = initState();
     expect(loadSim(fallback, memoryStore({ [SIM_KEY]: "{not json" }))).toBe(fallback);
     expect(loadSim(fallback, null)).toBe(fallback);
-    expect(loadSim(fallback, memoryStore({ [SIM_KEY]: JSON.stringify({ ...fallback, cash: -5 }) }))).toBe(fallback);
+    expect(loadSim(fallback, memoryStore({ [SIM_KEY]: JSON.stringify({ ...fallback, investingCash: -5 }) }))).toBe(fallback);
   });
 
   it("reports a failed write instead of throwing", () => {

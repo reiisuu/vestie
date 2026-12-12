@@ -93,7 +93,7 @@ export default function VersusStats() {
         <p className="relative mt-3 text-4xl font-extrabold tabular-nums sm:text-5xl">{formatStat(STATS.financialLiteracy)}</p>
         <p className="relative mt-2 text-sm text-ink-muted">{STATS.financialLiteracy.label}</p>
         <p className="relative text-xs text-ink-muted">
-          {STATS.financialLiteracy.note} That is the gap the Vestie Academy is built to close.
+          {STATS.financialLiteracy.note} That is the gap the Enbi Academy is built to close.
         </p>
         <Source stat={STATS.financialLiteracy} />
       </div>

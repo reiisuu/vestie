@@ -1,18 +1,29 @@
-# Vestie
+# Enbi
 
-**Your investing bestie.** Turn your bets into assets.
+**Turn your bets into assets.**
 
-Vestie is a Philippine-focused investing simulator and financial literacy
+Enbi is a Philippine-focused investing simulator and financial literacy
 web app. Phase 1 is a static MVP that runs entirely in the browser.
 
 - `/` Landing: why investing beats betting, with PAGCOR, PSE, and BSP figures.
-- `/learn` Vestie Academy: three beginner modules linking to BSP, Pag-IBIG, and PSE Academy.
-- `/simulate` Payday Sandbox: split a ₱1,000 virtual payday across three
-  illustrative asset archetypes, advance month by month, react to news,
-  and share a Vestie Recap.
+- `/learn` Enbi Academy: three beginner modules linking to BSP, Pag-IBIG, and PSE Academy.
+  Each module opens at `/learn/:moduleId`.
+- `/simulate` Payday Sandbox: collect a virtual payday and split it between
+  two wallets.
+  - **Savings** earns monthly interest after the 20% final withholding tax.
+    Pick a Traditional Bank (0.25% a year) or a High-Yield Savings Account
+    (4.0% a year) and see how much more the HYSA earns on the same savings.
+  - **Investing Cash** is your Buying Power. Auto-invest can buy funds with
+    part of it on every payday, and the rest waits for the Market.
+  - Move money between the wallets at any time, track net worth over time,
+    and share an Enbi Recap.
+- `/market` Practice Market: fictional PSE-style stocks and REITs plus three
+  funds. Buy whole shares of stocks and REITs, or any peso amount of a fund,
+  with the same investing cash. Each instrument has its own page at
+  `/market/:ticker`.
 
-Vestie is an educational simulator. It is not financial advice, and its
-returns are illustrative, not historical.
+Enbi is an educational simulator. It is not financial advice. Its returns
+and companies are illustrative, not historical or real.
 
 ## Develop
 

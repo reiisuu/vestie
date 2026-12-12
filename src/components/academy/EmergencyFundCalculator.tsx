@@ -12,8 +12,9 @@ export default function EmergencyFundCalculator() {
   const time = paydays === null ? null : paydays / 2;
 
   return (
-    <div className="rounded-3xl border border-line bg-surface-2 p-5">
-      <p className="text-sm font-semibold">Try It: Emergency Fund Planner</p>
+    <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6">
+      <h3 className="text-lg font-semibold tracking-tight">Try It: Emergency Fund Planner</h3>
+      <p className="mt-1 text-sm leading-relaxed text-ink-muted">Set a cushion target and see how many paydays it takes.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor={`${id}-expenses`} className="text-xs font-medium text-ink-muted">
@@ -61,13 +62,13 @@ export default function EmergencyFundCalculator() {
         </div>
       </div>
       <dl className="mt-5 grid gap-3 sm:grid-cols-2" aria-live="polite">
-        <div className="rounded-2xl bg-surface p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <dt className="text-xs text-ink-muted">Your Target</dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums">{formatPeso(target * 100)}</dd>
+          <dd className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatPeso(target * 100)}</dd>
         </div>
-        <div className="rounded-2xl bg-surface p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <dt className="text-xs text-ink-muted">Time to Reach It (Two Paydays a Month)</dt>
-          <dd className="mt-1 text-2xl font-bold tabular-nums">
+          <dd className="mt-1 text-lg font-bold tracking-tight tabular-nums sm:text-xl">
             {time === null ? "Add a savings amount" : `${paydays} paydays, about ${time.toFixed(1)} months`}
           </dd>
         </div>

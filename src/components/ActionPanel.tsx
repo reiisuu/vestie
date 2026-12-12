@@ -118,13 +118,13 @@ export default function ActionPanel({
       : "Transfer";
 
   return (
-    <section id="payday-actions" aria-labelledby="actions-heading" className="card space-y-5 p-5">
+    <section id="payday-actions" aria-labelledby="actions-heading" className="card space-y-5 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="actions-heading" className="text-lg font-semibold">
+          <h2 id="actions-heading" className="text-lg font-semibold tracking-tight sm:text-xl">
             Payday &amp; Cash
           </h2>
-          <p className="mt-0.5 text-sm tabular-nums text-ink-muted">{formatLongDate(today)}</p>
+          <p className="mt-1 text-sm leading-relaxed tabular-nums text-ink-muted">{formatLongDate(today)}</p>
         </div>
         <div role="radiogroup" aria-label="Mode" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
           {(["realistic", "quick"] as const).map((mode) => (
@@ -224,12 +224,9 @@ export default function ActionPanel({
 
         <form onSubmit={submit} className="mt-3 space-y-3">
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-            <div
-              className="rounded-xl border border-line bg-surface-2 p-3"
-              style={{ boxShadow: `inset 3px 0 0 ${WALLET_META[WALLET_FROM_KIND[from]].accent}` }}
-            >
+            <div className="rounded-xl border border-line bg-surface-2 p-3">
               <p className="text-xs font-semibold text-ink-muted">From</p>
-              <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: WALLET_META[WALLET_FROM_KIND[from]].ink }}>
+              <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
                 <Dot wallet={from} />
                 {walletLabel(from)}
               </p>
@@ -245,12 +242,9 @@ export default function ActionPanel({
             >
               <ArrowLeftRight className="size-4" aria-hidden="true" />
             </button>
-            <div
-              className="rounded-xl border border-line bg-surface-2 p-3"
-              style={{ boxShadow: `inset 3px 0 0 ${WALLET_META[WALLET_FROM_KIND[to]].accent}` }}
-            >
+            <div className="rounded-xl border border-line bg-surface-2 p-3">
               <p className="text-xs font-semibold text-ink-muted">To</p>
-              <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: WALLET_META[WALLET_FROM_KIND[to]].ink }}>
+              <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
                 <Dot wallet={to} />
                 {walletLabel(to)}
               </p>

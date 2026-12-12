@@ -12,9 +12,9 @@ export default function DiversifyDemo() {
   const loss = Math.round((PORTFOLIO * lossPct) / 100);
 
   return (
-    <div className="rounded-3xl border border-line bg-surface-2 p-5">
-      <p className="text-sm font-semibold">Try It: One Bad Headline</p>
-      <p className="mt-1 text-xs text-ink-muted">
+    <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6">
+      <h3 className="text-lg font-semibold tracking-tight">Try It: One Bad Headline</h3>
+      <p className="mt-1 text-sm leading-relaxed text-ink-muted">
         You invest {formatPeso(PORTFOLIO * 100)}, split evenly. Then one company you own has a terrible day.
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -48,15 +48,15 @@ export default function DiversifyDemo() {
           />
         </div>
       </div>
-      <div className="mt-5 rounded-2xl bg-surface p-4" aria-live="polite">
+      <div className="mt-5 rounded-2xl border border-line bg-surface p-4" aria-live="polite">
         <p className="text-xs text-ink-muted">Your Portfolio Loses</p>
-        <p className="mt-1 text-2xl font-bold tabular-nums text-negative">
+        <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-negative">
           {formatPeso(loss * 100)} ({lossPct.toFixed(1)}%)
         </p>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-          <div className="h-full rounded-full bg-negative transition-all" style={{ width: `${lossPct}%` }} />
+          <div className="h-full rounded-full bg-negative transition-all" style={{ width: `${Math.min(100, lossPct)}%` }} />
         </div>
-        <p className="mt-3 text-xs text-ink-muted">
+        <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
           {holdings === 1
             ? "With one holding, the whole portfolio takes the full hit."
             : `Spread across ${holdings} holdings, the same headline costs you ${lossPct.toFixed(1)}% instead of ${drop}%.`}

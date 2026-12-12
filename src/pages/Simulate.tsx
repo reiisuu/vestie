@@ -119,7 +119,7 @@ export default function Simulate() {
         {pendingPreset && tab === "sandbox" && (
           <div
             role="alert"
-            className="relative mt-4 flex flex-col gap-3 rounded-2xl border border-accent-500 bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="relative mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm">
               Start a new run with <strong>{PRESETS[pendingPreset].label}</strong>?

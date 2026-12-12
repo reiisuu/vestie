@@ -45,22 +45,22 @@ function Player({ module }: { module: Module }) {
   const Widget = lesson?.widget ? WIDGETS[lesson.widget] : null;
 
   return (
-    <div className="relative mx-auto max-w-5xl px-4 py-10">
-      <div className="glow -left-40 -top-24 size-96" aria-hidden="true" />
+    <div className="relative mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <Link to="/learn" className="btn-ghost relative -ml-3">
         <ArrowLeft className="size-4" aria-hidden="true" />
         All Modules
       </Link>
 
       <header className="relative mt-4 flex items-start gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-brand-soft text-brand-ink">
           <ModuleIcon name={module.icon} className="size-7" />
         </span>
-        <div>
-          <p className="text-sm font-semibold text-ink-muted">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-ink-muted sm:text-sm">
             Module {module.number} · {module.level} · {module.minutes} Minutes
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{module.title}</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{module.title}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">{module.subtitle}</p>
         </div>
       </header>
 
@@ -115,23 +115,23 @@ function Player({ module }: { module: Module }) {
       </nav>
 
       {lesson ? (
-        <article className="card relative mt-6 p-6 sm:p-10" aria-labelledby="lesson-heading">
+        <article className="card relative mt-6 p-6 sm:p-8" aria-labelledby="lesson-heading">
           <p className="eyebrow">
             Lesson {step + 1} of {module.lessons.length}
           </p>
-          <h2 id="lesson-heading" className="mt-2 text-2xl font-bold sm:text-3xl">
+          <h2 id="lesson-heading" className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
             {lesson.title}
           </h2>
-          <div className="mt-5 space-y-4 text-base leading-relaxed sm:text-lg">
+          <div className="mt-5 max-w-prose space-y-4 text-base leading-relaxed text-ink">
             {lesson.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <aside className="mt-6 flex gap-3 rounded-2xl border border-accent-500/40 bg-accent-soft p-4">
-            <Lightbulb className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-semibold text-accent-ink">Key Idea</p>
-              <p className="mt-1 text-sm">{lesson.keyIdea}</p>
+          <aside className="mt-6 flex gap-3 rounded-2xl border border-line bg-surface-2 p-4 sm:p-5">
+            <Lightbulb className="mt-0.5 size-5 shrink-0 text-brand-ink" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-base font-semibold tracking-tight">Key Idea</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-muted sm:text-base">{lesson.keyIdea}</p>
             </div>
           </aside>
           {Widget && (
@@ -139,7 +139,7 @@ function Player({ module }: { module: Module }) {
               <Widget />
             </div>
           )}
-          <div className="mt-8 flex justify-between gap-3">
+          <div className="mt-8 flex flex-wrap justify-between gap-3">
             <button type="button" className="btn-secondary" onClick={() => go(step - 1)} disabled={step === 0}>
               <ArrowLeft className="size-4" aria-hidden="true" />
               Previous
@@ -154,15 +154,17 @@ function Player({ module }: { module: Module }) {
         <Quiz module={module} complete={complete} onSubmit={(score) => submitQuiz(module.id, score)} onBack={() => go(quizStep - 1)} />
       )}
 
-      <section aria-labelledby="practice-heading" className="card relative mt-6 p-6">
-        <h2 id="practice-heading" className="flex items-center gap-2 text-lg font-semibold">
+      <section aria-labelledby="practice-heading" className="card relative mt-6 p-6 sm:p-7">
+        <h2 id="practice-heading" className="flex items-center gap-2 text-lg font-semibold tracking-tight sm:text-xl">
           {complete ? <Check className="size-5 text-brand-ink" aria-hidden="true" /> : <Lock className="size-5 text-ink-muted" aria-hidden="true" />}
           Practice What You Learned
         </h2>
         {complete ? (
           <>
-            <p className="mt-1 text-sm text-ink-muted">You completed this module. Put it to work with a practice run.</p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
+              You completed this module. Put it to work with a practice run.
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link to={`/simulate?preset=${module.presetId}`} className="btn-primary">
                 Try the {PRESETS[module.presetId].label} Preset
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -179,7 +181,7 @@ function Player({ module }: { module: Module }) {
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
             Finish every lesson and score at least {PASS_SCORE} of {module.quiz.length} on the quiz to unlock a matching
             practice run in the Sandbox.
           </p>
@@ -187,19 +189,19 @@ function Player({ module }: { module: Module }) {
       </section>
 
       <section aria-labelledby="resources-heading" className="relative mt-6">
-        <h2 id="resources-heading" className="text-sm font-semibold text-ink-muted">
+        <h2 id="resources-heading" className="text-lg font-semibold tracking-tight">
           Official Sources
         </h2>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {module.resources.map((resource) => (
             <li key={resource.url + resource.label}>
               <a
                 href={resource.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 text-sm hover:border-brand-500"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 text-sm leading-relaxed transition-colors hover:bg-surface-2"
               >
-                <span>
+                <span className="min-w-0">
                   <span className="mr-2 text-xs font-semibold text-brand-ink">{resource.org}</span>
                   {resource.label}
                 </span>
@@ -241,19 +243,19 @@ function Quiz({
   }
 
   return (
-    <article className="card relative mt-6 p-6 sm:p-10" aria-labelledby="quiz-heading">
+    <article className="card relative mt-6 p-6 sm:p-8" aria-labelledby="quiz-heading">
       <p className="eyebrow">Module Quiz</p>
-      <h2 id="quiz-heading" className="mt-2 text-2xl font-bold sm:text-3xl">
+      <h2 id="quiz-heading" className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
         Check Your Understanding
       </h2>
-      <p className="mt-2 text-sm text-ink-muted">
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink-muted sm:text-base">
         Answer all {module.quiz.length} questions. You need {PASS_SCORE} correct answers to complete the module.
       </p>
       <ol className="mt-6 space-y-6">
         {module.quiz.map((question, index) => (
           <li key={question.id}>
             <fieldset>
-              <legend className="font-semibold">
+              <legend className="text-base font-semibold tracking-tight sm:text-lg">
                 {index + 1}. {question.prompt}
               </legend>
               <div className="mt-3 grid gap-2">
@@ -263,16 +265,16 @@ function Quiz({
                   const tone = !submitted
                     ? chosen
                       ? "border-primary bg-brand-soft"
-                      : "border-line bg-surface hover:border-brand-500"
+                      : "border-line bg-surface hover:bg-surface-2"
                     : correct
                       ? "border-positive bg-brand-soft"
                       : chosen
-                        ? "border-negative"
+                        ? "border-negative bg-surface"
                         : "border-line bg-surface opacity-70";
                   return (
                     <label
                       key={choice}
-                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-sm transition-colors ${tone}`}
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-sm leading-relaxed transition-colors sm:text-base ${tone}`}
                     >
                       <input
                         type="radio"
@@ -280,15 +282,17 @@ function Quiz({
                         checked={chosen}
                         disabled={submitted}
                         onChange={() => setAnswers((current) => current.map((value, i) => (i === index ? choiceIndex : value)))}
-                        className="accent-brand-600"
+                        className="mt-1 accent-brand-600"
                       />
-                      {choice}
-                      {submitted && correct && <span className="ml-auto text-xs font-semibold text-positive">Correct Answer</span>}
+                      <span className="min-w-0 flex-1">{choice}</span>
+                      {submitted && correct && (
+                        <span className="shrink-0 text-xs font-semibold text-positive">Correct</span>
+                      )}
                     </label>
                   );
                 })}
               </div>
-              {submitted && <p className="mt-2 text-sm text-ink-muted">{question.explanation}</p>}
+              {submitted && <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink-muted">{question.explanation}</p>}
             </fieldset>
           </li>
         ))}
@@ -297,24 +301,26 @@ function Quiz({
       {submitted ? (
         <div
           role="status"
-          className={`mt-8 rounded-2xl border p-4 ${score >= PASS_SCORE ? "border-positive bg-brand-soft" : "border-accent-500 bg-accent-soft"}`}
+          className={`mt-8 rounded-2xl border p-4 sm:p-5 ${
+            score >= PASS_SCORE ? "border-positive bg-brand-soft" : "border-line bg-surface-2"
+          }`}
         >
-          <p className="font-semibold">
+          <p className="text-lg font-semibold tracking-tight">
             You scored {score} of {module.quiz.length}.
           </p>
-          <p className="mt-1 text-sm">
+          <p className="mt-2 text-sm leading-relaxed sm:text-base">
             {score >= PASS_SCORE
               ? complete
                 ? "Well done. You completed this module."
                 : "Well done. Finish every lesson to complete the module."
               : "Review the lessons and try again. You can retake the quiz as many times as you like."}
           </p>
-          <button type="button" onClick={retry} className="btn-secondary mt-3 text-sm">
+          <button type="button" onClick={retry} className="btn-secondary mt-4 text-sm">
             Retake Quiz
           </button>
         </div>
       ) : (
-        <div className="mt-8 flex justify-between gap-3">
+        <div className="mt-8 flex flex-wrap justify-between gap-3">
           <button type="button" className="btn-secondary" onClick={onBack}>
             <ArrowLeft className="size-4" aria-hidden="true" />
             Previous

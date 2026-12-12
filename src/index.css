@@ -214,15 +214,6 @@
   }
 }
 
-@keyframes border-shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
 @keyframes pill-drift {
   0%,
   100% {
@@ -308,8 +299,7 @@
 
 .spotlight-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--brand-ink) 45%, var(--line));
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.1);
 }
 
 .spotlight-card:hover::before {
@@ -319,16 +309,6 @@
 .spotlight-card > * {
   position: relative;
   z-index: 1;
-}
-
-.card-shimmer {
-  background-image:
-    linear-gradient(var(--surface), var(--surface)),
-    linear-gradient(120deg, var(--wallet-invested), var(--wallet-brokerage), var(--wallet-savings), var(--wallet-bank), var(--wallet-invested));
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  background-size: 100% 100%, 200% 200%;
-  border: 1px solid transparent;
 }
 
 .stat-bar {
@@ -418,10 +398,6 @@
     transition-delay: 240ms;
   }
 
-  .card-shimmer:hover {
-    animation: border-shimmer 2.4s linear infinite;
-  }
-
   .cta-press:hover::after {
     animation: cta-sheen 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -490,7 +466,6 @@
     transform: none;
   }
 
-  .card-shimmer:hover,
   .cta-press:hover::after,
   .market-pill-1,
   .market-pill-2,

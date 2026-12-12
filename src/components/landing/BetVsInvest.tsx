@@ -62,9 +62,11 @@ export default function BetVsInvest() {
               <dt className="text-xs text-ink-muted">If You Invest It</dt>
               <dd className="mt-1 text-xl font-bold tabular-nums text-positive">{formatPeso(last.investing)}</dd>
             </div>
-            <div className="col-span-2 rounded-2xl border border-accent-500/50 bg-accent-soft p-4">
-              <dt className="text-xs font-medium text-accent-ink">The Peso Gap After {years} {years === 1 ? "Year" : "Years"}</dt>
-              <dd className="mt-1 text-3xl font-extrabold tabular-nums">{formatPeso(gap)}</dd>
+            <div className="col-span-2 rounded-2xl border border-line bg-surface p-4">
+              <dt className="text-sm font-semibold tracking-tight text-ink">
+                The Peso Gap After {years} {years === 1 ? "Year" : "Years"}
+              </dt>
+              <dd className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">{formatPeso(gap)}</dd>
             </div>
           </dl>
           <p className="mt-4 text-xs text-ink-muted">

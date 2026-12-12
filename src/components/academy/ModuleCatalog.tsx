@@ -6,7 +6,7 @@ import ModuleIcon from "./ModuleIcon.tsx";
 
 export default function ModuleCatalog({ progress }: { progress: AcademyProgress }) {
   return (
-    <ol className="grid gap-5 md:grid-cols-3">
+    <ol className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {MODULES.map((module) => {
         const done = lessonsDone(progress, module.id);
         const total = module.lessons.length;
@@ -16,14 +16,13 @@ export default function ModuleCatalog({ progress }: { progress: AcademyProgress 
         const status = complete ? "Completed" : started ? "In Progress" : "Not Started";
 
         return (
-          <li key={module.id} className="card relative flex flex-col overflow-hidden p-6">
-            <div className="glow -right-20 -top-20 size-56" aria-hidden="true" />
-            <div className="relative flex items-start justify-between gap-3">
+          <li key={module.id} className="card relative flex h-full flex-col p-6 sm:p-7">
+            <div className="flex items-start justify-between gap-3">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
                 <ModuleIcon name={module.icon} className="size-6" />
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold ${
                   complete ? "bg-brand-soft text-brand-ink" : "bg-surface-2 text-ink-muted"
                 }`}
               >
@@ -31,10 +30,11 @@ export default function ModuleCatalog({ progress }: { progress: AcademyProgress 
                 {status}
               </span>
             </div>
-            <p className="relative mt-5 text-xs font-semibold tracking-wide text-ink-muted">Module {module.number}</p>
-            <h2 className="relative mt-1 text-xl font-bold leading-snug">{module.title}</h2>
+            <p className="mt-5 text-xs font-semibold tracking-wide text-ink-muted">Module {module.number}</p>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">{module.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{module.subtitle}</p>
 
-            <ul className="relative mt-4 flex flex-wrap gap-2 text-xs text-ink-muted">
+            <ul className="mt-4 flex flex-wrap gap-2 text-xs text-ink-muted">
               <li className="label-pill text-ink-muted">{module.level}</li>
               <li className="label-pill text-ink-muted">
                 <Clock className="size-3" aria-hidden="true" />
@@ -46,7 +46,7 @@ export default function ModuleCatalog({ progress }: { progress: AcademyProgress 
               </li>
             </ul>
 
-            <div className="relative mt-5">
+            <div className="mt-5">
               <div className="flex justify-between text-xs text-ink-muted">
                 <span>Progress</span>
                 <span className="tabular-nums">{pct}%</span>
@@ -63,10 +63,12 @@ export default function ModuleCatalog({ progress }: { progress: AcademyProgress 
               </div>
             </div>
 
-            <Link to={`/learn/${module.id}`} className="btn-primary relative mt-5">
-              {complete ? "Review Module" : started ? "Continue Module" : "Start Module"}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            <div className="mt-auto pt-6">
+              <Link to={`/learn/${module.id}`} className="btn-primary w-full">
+                {complete ? "Review Module" : started ? "Continue Module" : "Start Module"}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
           </li>
         );
       })}

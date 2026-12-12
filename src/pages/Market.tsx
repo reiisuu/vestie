@@ -197,16 +197,16 @@ export default function Market() {
           <li key={row.id}>
             <Link
               to={instrumentPath(row.id)}
-              className="card flex flex-col gap-3 p-4 transition-colors hover:border-brand-500 sm:flex-row sm:items-center"
+              className="card flex flex-col gap-3 p-4 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:p-5"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{row.title}</span>
+                    <span className="text-base font-semibold tracking-tight">{row.title}</span>
                     <span className="truncate text-sm text-ink-muted">{row.name}</span>
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs leading-relaxed text-ink-muted">
                     {row.detail}
                     {row.kind !== "fund" && <FictionalBadge />}
                     {row.owned && <span className="font-medium text-brand-ink">{row.owned}</span>}

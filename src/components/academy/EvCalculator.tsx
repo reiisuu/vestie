@@ -11,9 +11,9 @@ export default function EvCalculator() {
   const evTotal = evPerBet * bets;
 
   return (
-    <div className="rounded-3xl border border-line bg-surface-2 p-5">
-      <p className="text-sm font-semibold">Try It: Expected Value Calculator</p>
-      <p className="mt-1 text-xs text-ink-muted">This is an even-money bet: you win your stake or lose it.</p>
+    <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6">
+      <h3 className="text-lg font-semibold tracking-tight">Try It: Expected Value Calculator</h3>
+      <p className="mt-1 text-sm leading-relaxed text-ink-muted">This is an even-money bet: you win your stake or lose it.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor={`${id}-win`} className="text-xs font-medium text-ink-muted">
@@ -60,20 +60,20 @@ export default function EvCalculator() {
         </div>
       </div>
       <dl className="mt-5 grid gap-3 sm:grid-cols-2" aria-live="polite">
-        <div className="rounded-2xl bg-surface p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <dt className="text-xs text-ink-muted">Expected Value per Bet</dt>
-          <dd className={`mt-1 text-2xl font-bold tabular-nums ${evPerBet >= 0 ? "text-positive" : "text-negative"}`}>
+          <dd className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${evPerBet >= 0 ? "text-positive" : "text-negative"}`}>
             {formatSignedPeso(evPerBet)}
           </dd>
         </div>
-        <div className="rounded-2xl bg-surface p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <dt className="text-xs text-ink-muted">Expected Result After {bets} Bets</dt>
-          <dd className={`mt-1 text-2xl font-bold tabular-nums ${evTotal >= 0 ? "text-positive" : "text-negative"}`}>
+          <dd className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${evTotal >= 0 ? "text-positive" : "text-negative"}`}>
             {formatSignedPeso(evTotal)}
           </dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-ink-muted">
+      <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
         You would risk {formatPeso(stake * bets * 100)} in total. Real betting apps set the odds below 50%, so the
         expected value is always negative for players.
       </p>

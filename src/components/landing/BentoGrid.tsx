@@ -29,13 +29,13 @@ export default function BentoGrid() {
         const Icon = ICONS[feature.id];
         return (
           <li key={feature.id} className={`stagger-child ${STAGGER[index]} ${LAYOUT[feature.id]}`}>
-            <SpotlightCard className="card card-shimmer h-full overflow-hidden">
-              <Link to={feature.to} className="group relative flex h-full flex-col p-6">
+            <SpotlightCard className="card h-full overflow-hidden">
+              <Link to={feature.to} className="group relative flex h-full flex-col p-6 sm:p-7">
                 <span className="relative flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="relative mt-5 text-xl font-bold">{feature.title}</h3>
-                <p className="relative mt-2 flex-1 text-sm text-ink-muted">{feature.body}</p>
+                <h3 className="relative mt-5 text-lg font-semibold tracking-tight sm:text-xl">{feature.title}</h3>
+                <p className="relative mt-2 flex-1 text-sm leading-relaxed text-ink-muted">{feature.body}</p>
                 <span className="relative mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink">
                   {feature.cta}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
